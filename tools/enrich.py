@@ -37,6 +37,13 @@ extra = [x[0] for x in d['items'] if x[0] not in online and x[0] not in done
          and x[0] not in has_img and not seen.get(x[0], {}).get('i') and 'x' not in seen.get(x[0], {})]
 todo += extra
 print('extra (not in sitemap, no photo)', len(extra), flush=True)
+import os
+if os.environ.get('EXPRESS_ONLY'):
+    # quick run: only Express items, the ones with no photo at all first
+    ex = [s for s, r in seen.items() if r.get('g', '').lower() == 'express' and s not in done]
+    ex.sort(key=lambda s: 0 if s not in has_img else 1)
+    todo = ex
+    print('EXPRESS ONLY', len(todo), 'no photo first', sum(1 for s in ex if s not in has_img), flush=True)
 print('todo', len(todo), 'noprice first', len([s for s in todo if s in np_codes]), flush=True)
 
 UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'

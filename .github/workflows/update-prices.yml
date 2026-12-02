@@ -6,6 +6,10 @@ on:
     - cron: '7 3 * * 1'
   workflow_dispatch:
     inputs:
+      express_only:
+        description: 'إكسبريس بس (أسرع)'
+        type: boolean
+        default: false
       max_google:
         description: 'أقصى عدد بحث في صور جوجل'
         default: '2500'
@@ -34,6 +38,8 @@ jobs:
 
       - name: الأسعار وإكسبريس/جلوبال (بحد أقصى 5 ساعات)
         working-directory: tools
+        env:
+          EXPRESS_ONLY: ${{ github.event.inputs.express_only == 'true' && '1' || '' }}
         run: python enrich.py ../master.pack skus.json new.jsonl 6 300
 
       - name: صور جوجل للأصناف اللي مالهاش صورة
