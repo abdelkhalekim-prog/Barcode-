@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قياس الأداء</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;margin:0;padding:16px;background:#f5f7fa;color:#1f2d3d}h1{font-size:18px;margin:0 0 4px}p{color:#667;font-size:13px;margin:4px 0 12px}
+button{font:600 15px system-ui;border:0;border-radius:10px;padding:12px 16px;background:#1d4f91;color:#fff;width:100%;margin:6px 0}button.l{background:#e6edf6;color:#1d4f91}
+pre{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;direction:ltr;text-align:left;min-height:60px}#st{font-weight:600;margin:8px 0}</style></head>
+<body><h1>قياس أداء تطبيق الأصناف</h1><p>افتح الصفحة على الموبايل وهو متصل بالنت، واضغط «ابدأ القياس». القياس ياخد من دقيقة لـ 3 دقايق ومش بيغيّر أي حاجة في التطبيق.</p>
+<button id="go">ابدأ القياس</button><button class="l" id="go2">قياس النسخة الجديدة نفسها (المرحلة 2)</button><iframe id="fr" style="width:100%;height:420px;border:1px solid #dde3ea;border-radius:10px;display:none"></iframe><div id="st"></div><pre id="out"></pre><button class="l" id="cp" hidden>انسخ النتيجة لإرسالها</button>
+<script src="fns.js"></script><script>let ITEMS,HAY,bcMap,codeIndex;</script><script src="bench.js"></script>
+<script>
+const $=s=>document.querySelector(s),R={};const st=m=>{$('#st').textContent=m;};const r0=n=>Math.round(n);
+function show(){const L=[];L.push('Device: '+navigator.userAgent);L.push(`cores ${navigator.hardwareConcurrency||'?'} · RAM ${navigator.deviceMemory||'?'} GB · net ${(navigator.connection&&navigator.connection.effectiveType)||'?'} ${(navigator.connection&&navigator.connection.downlink)||''}Mbps`);
+ if(R.cold){L.push('','TODAY — first visit (ms)');for(const k of ['download','gunzip','parse','norm','barcodes'])L.push(`  ${k}: ${r0(R.cold[k])}`);L.push(`  file: ${R.cold.mb.toFixed(2)} MB`);L.push(`  UI frozen up to: ${r0(R.longest)} ms`);}
+ if(R.warm){L.push('','TODAY — every later open (ms)',`  prepare: ${r0(R.warm.prepare)}`);}
+ if(R.search){L.push('','TODAY — search (ms · results)');for(const q in R.search)L.push(`  ${q}: ${R.search[q][0]} · ${R.search[q][1]}`);}
+ if(R.worker){L.push('','AFTER — in Web Worker',`  total: ${r0(R.worker.total)} ms · UI frozen: ${r0(R.workerLongest)} ms`);}
+ if(R.idb){L.push('','AFTER — later open from IndexedDB',`  read: ${r0(R.idb)} ms (save once: ${r0(R.idbPut)} ms)`);}
+ if(R.wsearch){L.push('','AFTER — word index (build once '+r0(R.wbuild)+' ms)');for(const q in R.wsearch)L.push(`  ${q}: ${R.wsearch[q][0]} · ${R.wsearch[q][1]}`);}
+ $('#out').textContent=L.join('\n');}
+const nap=()=>new Promise(r=>setTimeout(r,300));
+$('#go').onclick=async()=>{$('#go').disabled=true;
+ try{let longest=0;const po=new PerformanceObserver(l=>{for(const e of l.getEntries())longest=Math.max(longest,e.duration);});try{po.observe({type:'longtask'});}catch(e){}
+  st('1/5 تحميل وتجهيز زي النهارده…');await nap();R.cold=await loadCurrent(true);await nap();R.longest=longest;po.disconnect();show();
+  st('2/5 فتح تاني من الكاش…');await nap();R.warm=await loadCurrent(false);show();
+  st('3/5 البحث…');await nap();R.search=timeAll(search);show();
+  st('4/5 التجهيز في Worker…');await nap();let wl=0;const po2=new PerformanceObserver(l=>{for(const e of l.getEntries())wl=Math.max(wl,e.duration);});try{po2.observe({type:'longtask'});}catch(e){}
+  const t=performance.now();const wt=await new Promise(ok=>{const w=new Worker('worker.js');w.onmessage=e=>{ok(e.data);w.terminate();};});R.worker={total:performance.now()-t,...wt};await nap();R.workerLongest=wl;po2.disconnect();show();
+  st('5/5 IndexedDB وفهرس الكلمات…');await nap();const db=await idb();let t2=performance.now();await idbPut(db,'p',{items:ITEMS,hay:HAY});R.idbPut=performance.now()-t2;
+  t2=performance.now();await idbGet(db,'p');R.idb=performance.now()-t2;await idbPut(db,'p',null);
+  t2=performance.now();buildW();R.wbuild=performance.now()-t2;R.wsearch=timeAll(wsearch);show();
+  st('خلص ✓ اضغط «انسخ النتيجة» وابعتها');$('#cp').hidden=false;
+ }catch(e){st('حصل خطأ: '+e);show();$('#cp').hidden=false;}};
+$('#cp').onclick=()=>{navigator.clipboard.writeText($('#out').textContent).then(()=>st('اتنسخت ✓'),()=>st('انسخها يدوي من الصندوق'));};
+// ---- the real new app (Phase 2) inside a frame: first open after clearing its stored data, then a later open, then searches
+const frameReady=(fr)=>new Promise((ok,no)=>{const t0=performance.now();let lt=0;
+  fr.onload=()=>{const w=fr.contentWindow;try{new w.PerformanceObserver(l=>{for(const e of l.getEntries())lt=Math.max(lt,e.duration);}).observe({type:'longtask',buffered:true});}catch(e){}
+    const iv=setInterval(()=>{const d=fr.contentDocument;if(d&&!d.getElementById('loader')&&w.PERF&&w.PERF.ver){clearInterval(iv);ok({ms:performance.now()-t0-350,frozen:lt,perf:Object.assign({},w.PERF)});}},50);
+    setTimeout(()=>{clearInterval(iv);no(new Error('timeout'));},300000);};
+  fr.src='../?bench='+Date.now();});
+const typeIn=(fr,q)=>new Promise(ok=>{const d=fr.contentDocument,m=d.getElementById('main'),inp=d.getElementById('q');const t=performance.now();
+  const ob=new fr.contentWindow.MutationObserver(()=>{ob.disconnect();ok(Math.round(performance.now()-t-90));});ob.observe(m,{childList:true,subtree:true});
+  inp.value=q;inp.dispatchEvent(new Event('input'));});
+$('#go2').onclick=async()=>{$('#go2').disabled=true;const fr=$('#fr');fr.style.display='block';const L=[];const out=()=>{$('#out').textContent=L.join('\n');};
+ L.push('Device: '+navigator.userAgent,`cores ${navigator.hardwareConcurrency||'?'} · RAM ${navigator.deviceMemory||'?'} GB · net ${(navigator.connection&&navigator.connection.effectiveType)||'?'}`,'');
+ try{
+  st('1/4 مسح البيانات المجهّزة…');await new Promise(r=>{const q=indexedDB.deleteDatabase('items-db');q.onsuccess=q.onerror=q.onblocked=r;});
+  st('2/4 أول فتح (تجهيز كامل)…');const a=await frameReady(fr);L.push('NEW — first open after clearing prepared data',`  ready: ${Math.round(a.ms)} ms · UI frozen max: ${Math.round(a.frozen)} ms`,`  worker: ${JSON.stringify(a.perf)}`);out();
+  await new Promise(r=>{const iv=setInterval(()=>{if(fr.contentWindow.PERF&&fr.contentWindow.PERF.stored){clearInterval(iv);r();}},300);setTimeout(()=>{clearInterval(iv);r();},120000);});
+  st('3/4 فتح تاني (من IndexedDB)…');const b=await frameReady(fr);L.push('','NEW — later open',`  ready: ${Math.round(b.ms)} ms · UI frozen max: ${Math.round(b.frozen)} ms`,`  worker: ${JSON.stringify(b.perf)}`);out();
+  st('4/4 البحث…');L.push('','NEW — search (ms, typing to results on screen)');
+  for(const q of QUERIES){await nap();L.push(`  ${q}: ${await typeIn(fr,q)}`);out();}
+  if(performance.memory)L.push('',`page JS memory: ${Math.round(performance.memory.usedJSHeapSize/1e6)} MB`);
+  st('خلص ✓ اضغط «انسخ النتيجة» وابعتها');
+ }catch(e){st('حصل خطأ: '+e);}
+ out();$('#cp').hidden=false;};
+</script></body></html>
