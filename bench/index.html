@@ -4,7 +4,7 @@
 button{font:600 15px system-ui;border:0;border-radius:10px;padding:12px 16px;background:#1d4f91;color:#fff;width:100%;margin:6px 0}button.l{background:#e6edf6;color:#1d4f91}
 pre{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;direction:ltr;text-align:left;min-height:60px}#st{font-weight:600;margin:8px 0}</style></head>
 <body><h1>قياس أداء تطبيق الأصناف</h1><p>افتح الصفحة على الموبايل وهو متصل بالنت، واضغط «ابدأ القياس». القياس ياخد من دقيقة لـ 3 دقايق ومش بيغيّر أي حاجة في التطبيق.</p>
-<button id="go">ابدأ القياس</button><div id="st"></div><pre id="out"></pre><button class="l" id="cp" hidden>انسخ النتيجة لإرسالها</button>
+<button id="go">ابدأ القياس</button><button class="l" id="go2">قياس النسخة الجديدة نفسها (المرحلة 2)</button><iframe id="fr" style="width:100%;height:420px;border:1px solid #dde3ea;border-radius:10px;display:none"></iframe><div id="st"></div><pre id="out"></pre><button class="l" id="cp" hidden>انسخ النتيجة لإرسالها</button>
 <script src="fns.js"></script><script>let ITEMS,HAY,bcMap,codeIndex;</script><script src="bench.js"></script>
 <script>
 const $=s=>document.querySelector(s),R={};const st=m=>{$('#st').textContent=m;};const r0=n=>Math.round(n);
@@ -30,4 +30,26 @@ $('#go').onclick=async()=>{$('#go').disabled=true;
   st('خلص ✓ اضغط «انسخ النتيجة» وابعتها');$('#cp').hidden=false;
  }catch(e){st('حصل خطأ: '+e);show();$('#cp').hidden=false;}};
 $('#cp').onclick=()=>{navigator.clipboard.writeText($('#out').textContent).then(()=>st('اتنسخت ✓'),()=>st('انسخها يدوي من الصندوق'));};
+// ---- the real new app (Phase 2) inside a frame: first open after clearing its stored data, then a later open, then searches
+const frameReady=(fr)=>new Promise((ok,no)=>{const t0=performance.now();let lt=0;
+  fr.onload=()=>{const w=fr.contentWindow;try{new w.PerformanceObserver(l=>{for(const e of l.getEntries())lt=Math.max(lt,e.duration);}).observe({type:'longtask',buffered:true});}catch(e){}
+    const iv=setInterval(()=>{const d=fr.contentDocument;if(d&&!d.getElementById('loader')&&w.PERF&&w.PERF.ver){clearInterval(iv);ok({ms:performance.now()-t0-350,frozen:lt,perf:Object.assign({},w.PERF)});}},50);
+    setTimeout(()=>{clearInterval(iv);no(new Error('timeout'));},300000);};
+  fr.src='../?bench='+Date.now();});
+const typeIn=(fr,q)=>new Promise(ok=>{const d=fr.contentDocument,m=d.getElementById('main'),inp=d.getElementById('q');const t=performance.now();
+  const ob=new fr.contentWindow.MutationObserver(()=>{ob.disconnect();ok(Math.round(performance.now()-t-90));});ob.observe(m,{childList:true,subtree:true});
+  inp.value=q;inp.dispatchEvent(new Event('input'));});
+$('#go2').onclick=async()=>{$('#go2').disabled=true;const fr=$('#fr');fr.style.display='block';const L=[];const out=()=>{$('#out').textContent=L.join('\n');};
+ L.push('Device: '+navigator.userAgent,`cores ${navigator.hardwareConcurrency||'?'} · RAM ${navigator.deviceMemory||'?'} GB · net ${(navigator.connection&&navigator.connection.effectiveType)||'?'}`,'');
+ try{
+  st('1/4 مسح البيانات المجهّزة…');await new Promise(r=>{const q=indexedDB.deleteDatabase('items-db');q.onsuccess=q.onerror=q.onblocked=r;});
+  st('2/4 أول فتح (تجهيز كامل)…');const a=await frameReady(fr);L.push('NEW — first open after clearing prepared data',`  ready: ${Math.round(a.ms)} ms · UI frozen max: ${Math.round(a.frozen)} ms`,`  worker: ${JSON.stringify(a.perf)}`);out();
+  await new Promise(r=>{const iv=setInterval(()=>{if(fr.contentWindow.PERF&&fr.contentWindow.PERF.stored){clearInterval(iv);r();}},300);setTimeout(()=>{clearInterval(iv);r();},120000);});
+  st('3/4 فتح تاني (من IndexedDB)…');const b=await frameReady(fr);L.push('','NEW — later open',`  ready: ${Math.round(b.ms)} ms · UI frozen max: ${Math.round(b.frozen)} ms`,`  worker: ${JSON.stringify(b.perf)}`);out();
+  st('4/4 البحث…');L.push('','NEW — search (ms, typing to results on screen)');
+  for(const q of QUERIES){await nap();L.push(`  ${q}: ${await typeIn(fr,q)}`);out();}
+  if(performance.memory)L.push('',`page JS memory: ${Math.round(performance.memory.usedJSHeapSize/1e6)} MB`);
+  st('خلص ✓ اضغط «انسخ النتيجة» وابعتها');
+ }catch(e){st('حصل خطأ: '+e);}
+ out();$('#cp').hidden=false;};
 </script></body></html>

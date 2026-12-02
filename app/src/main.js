@@ -1,7 +1,6 @@
 import './styles.css';
 import './state.js';
 import './text.js';
-import './search.js';
 import './render.js';
 import './interactions.js';
 import './sheet.js';

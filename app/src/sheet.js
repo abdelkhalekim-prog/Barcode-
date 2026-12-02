@@ -3,12 +3,13 @@ import {esc,fmt,imgUrl,pct,pmTag,priceInfo,render,row,tagHTML} from './render.js
 import {copy,pushRecent} from './interactions.js';
 import {closeScanner} from './scanner.js';
 import {toast} from './misc.js';
+import {barcodesOf} from './data.js';
 
 /* ---------- item sheet ---------- */
 let bc={idx:-1,list:[],cur:0,mode:LS.get('bcmode','qr')};
 export function openItem(idx){
   const it=ITEMS[idx];if(!it)return;
-  const list=(itemBc[idx]||[]).slice();if(!list.length)list.push(it[0]);
+  const list=barcodesOf(idx);if(!list.length)list.push(it[0]);
   bc.idx=idx;bc.list=list;bc.cur=0;
   $('#mName').textContent=it[2]||it[1];
   $('#mEn').textContent=it[1]&&it[1]!==it[2]?it[1]:'';

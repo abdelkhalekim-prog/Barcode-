@@ -6,6 +6,10 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   publicDir: false,
+  worker: {
+    format: 'iife',
+    rollupOptions: { output: { entryFileNames: 'assets/worker.js' } },
+  },
   build: {
     outDir: '..',
     emptyOutDir: false,

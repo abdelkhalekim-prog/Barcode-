@@ -30,7 +30,7 @@ export function onScan(val){
   if(!scanning)return;scanning=false;
   navigator.vibrate&&navigator.vibrate(70);
   history.back();
-  setTimeout(()=>{$('#q').value=val;HLT=[];$('#clear').classList.add('show');setChip('all');lastQ='';openOnSingle=true;render();
+  setTimeout(async()=>{$('#q').value=val;HLT=[];$('#clear').classList.add('show');setChip('all');lastQ='';openOnSingle=true;await render();
     if(!lastRes.length)toast('الصنف مش موجود');},60);
 }
 export function closeScanner(){

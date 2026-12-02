@@ -1,5 +1,5 @@
 import {$,PAGE,F,VAT} from './state.js';
-import {search} from './search.js';
+import {searchAsync} from './data.js';
 import {addMissing,setFilter} from './interactions.js';
 import {openItem} from './sheet.js';
 import {toast} from './misc.js';
@@ -60,7 +60,12 @@ export function startScreen(){
   اكتب الاسم أو الكود أو امسح الباركود
   <div class="ver">${BUILT?'تحديث الأسعار: '+BUILT:''}</div></div>`;
 }
-export function render(){
+let RSEQ=0;
+export async function render(){
+  // the search runs in the worker; a newer render (the user kept typing) makes this one stop
+  const my=++RSEQ;
+  {const q=$('#q').value.trim();
+   if(q&&filter!=='missing'&&filter!=='fav'&&filter!=='recent'&&q!==lastQ){const r=await searchAsync(q);if(my!==RSEQ)return;lastRes=r;lastQ=q;}}
   const main=$('#main');main.innerHTML='';shown=0;
   $('#exportMissing').style.display=filter==='missing'&&missing.length?'inline-flex':'none';
   const q=$('#q').value.trim();
@@ -81,11 +86,11 @@ export function render(){
   else{
     if(!q&&filter==='pm'){
       list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][12])list.push(i);
-      list.sort((a,b)=>ITEMS[b][12]-ITEMS[a][12]||HAY[a].length-HAY[b].length);
+      list.sort((a,b)=>ITEMS[b][12]-ITEMS[a][12]||HAYLEN[a]-HAYLEN[b]);
     }else if(!q){const H={express:['bolt',`${nExp.toLocaleString('ar-EG')} صنف إكسبريس`],global:['globe',`${nGlob.toLocaleString('ar-EG')} صنف جلوبال`]};
       main.innerHTML=filter==='all'?startScreen():hint(H[filter][0],H[filter][1],'');return;}
     else{
-    if(q!==lastQ){lastRes=search(q);lastQ=q;}
+    // (results were fetched from the worker at the top of render)
     list=applyType(lastRes);
     if(!list.length){
       const isNum=/^\d{6,}$/.test(q);
