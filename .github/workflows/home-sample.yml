@@ -1,0 +1,18 @@
+name: عينة الصفحة الرئيسية للنهدي (تطوير)
+on:
+  push:
+    branches: [item-finder]
+    paths: ['tools/home/sample.txt']
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out
+          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'
+          for l in ar-sa en-sa; do
+            curl -sL --compressed -A "$UA" "https://www.nahdionline.com/$l" -o out/home-$l.html
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: home, path: out}
