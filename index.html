@@ -181,6 +181,7 @@ mark{background:#fff2b8;color:inherit;border-radius:3px;padding:0 1px}
 .bcchip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue2)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .acts .btn{font-size:14.5px;padding:12px 10px}
+.acts .btn:nth-child(3){grid-column:1/-1}
 .acts .btn.light{background:var(--blue-soft);color:var(--blue2)}
 .tip{text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:10px}
 .modal.bright{background:#fff}
@@ -590,7 +591,8 @@ function openItem(idx){
     `<div class="pbox main"><div class="l">${mainL}</div><div class="v">${pi.v?pi.v+' <small>ر.س</small>':'<small>—</small>'}</div></div>`+
     `<div class="pbox code" data-copy="${esc(it[0])}"><div class="l">الكود</div><div class="v">${esc(it[0])}</div></div>`+extra;
   $('#bcOther').innerHTML=list.length>1?list.map((b,i)=>`<button class="bcchip${i?'':' on'}" data-i="${i}">${b}</button>`).join(''):'';
-  $('#mActs').innerHTML=`<button class="btn light" data-copy="${esc(list[0])}" id="cpBc"><svg class="i"><use href="#i-copy"/></svg>نسخ الباركود</button>`+
+  const gBtn=im?'':`<a class="btn light" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it[1]||it[2]||it[0])}"><svg class="i"><use href="#i-search"/></svg>صور جوجل</a>`;
+  $('#mActs').innerHTML=`<button class="btn light" data-copy="${esc(list[0])}" id="cpBc"><svg class="i"><use href="#i-copy"/></svg>نسخ الباركود</button>`+gBtn+
     (it[F.type]||im?`<a class="btn" target="_blank" rel="noopener" href="https://www.nahdionline.com/ar-sa/x/pdp/${esc(it[0])}"><svg class="i"><use href="#i-ext"/></svg>النهدي أونلاين</a>`:
     `<button class="btn light" data-star2="${esc(it[0])}"><svg class="i"><use href="#i-heart"/></svg>${fav.has(it[0])?'شيله من المفضلة':'المفضلة'}</button>`);
   setMode(bc.mode);

@@ -24,6 +24,19 @@ def noprice(x):
 todo = [x[0] for x in d['items'] if x[0] in online and x[0] not in done]
 np_codes = {x[0] for x in d['items'] if noprice(x)}
 todo.sort(key=lambda s: 0 if s in np_codes else 1)
+# Items missing from the sitemap and with no photo yet: their product page may still exist,
+# so try them last (skip the ones already known to be 404 on Nahdi Online).
+try:
+    seen = {}
+    for line in open('online.jsonl', encoding='utf-8'):
+        r = json.loads(line); seen[r['s']] = r
+    has_img = set(json.load(open('img.json')))
+except FileNotFoundError:
+    seen, has_img = {}, set()
+extra = [x[0] for x in d['items'] if x[0] not in online and x[0] not in done
+         and x[0] not in has_img and not seen.get(x[0], {}).get('i') and 'x' not in seen.get(x[0], {})]
+todo += extra
+print('extra (not in sitemap, no photo)', len(extra), flush=True)
 print('todo', len(todo), 'noprice first', len([s for s in todo if s in np_codes]), flush=True)
 
 UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'
