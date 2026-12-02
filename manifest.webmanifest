@@ -1,7 +1,7 @@
 {
-  "name": "Product Hub",
-  "short_name": "Product Hub",
-  "description": "بحث أصناف النهدي بالاسم أو الكود أو الباركود — يعمل أوفلاين",
+  "name": "Item Finder — Smart Pharmacy Assistant",
+  "short_name": "Item Finder",
+  "description": "Smart Pharmacy Assistant — بحث الأصناف بالاسم أو الكود أو الباركود، يعمل أوفلاين",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",

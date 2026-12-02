@@ -3,6 +3,9 @@ import {LS} from './state.js';
 /* ---------- language + appearance ---------- */
 const S={
  ar:{
+  tagline:'مساعد الصيدلي الذكي',tab_home:'الرئيسية',tab_cats:'الأقسام',tab_fav:'المفضلة',tab_recent:'الأخيرة',tab_more:'المزيد',
+  cats_title:'الأقسام',cats_nahdi:'تسوّق حسب القسم',our_cats:'أقسامنا',sl_sel:'مختارات Smart List',pm_hi:'أولويات Product Mix',viewed:'شاهدتها مؤخرًا',
+  more_title:'المزيد',m_lists:'القوائم',m_settings:'الإعدادات',m_lang:'اللغة',m_theme:'الوضع الليلي',m_info:'عن التطبيق',home_upd:d=>`تحديث الصفحة الرئيسية: ${d}`,from_nahdi:'من النهدي أونلاين',items_in:n=>`${n} صنف`,not_in_db:'الأصناف غير الموجودة في بياناتنا لا تظهر',
   loading:'جاري تحميل الأصناف…',unpack:'جاري فك الضغط…',prepare:'جاري التجهيز…',loadfail:'تعذّر تحميل البيانات — افتح الصفحة مرة أخرى وأنت متصل بالإنترنت',
   items:n=>`${n} صنف`,online:'متصل',offline:'أوفلاين',ph:'اسم الصنف أو الكود أو الباركود',clear:'مسح',scan:'مسح باركود',theme:'الوضع الليلي',close:'إغلاق',
   f_all:'الكل',f_express:'إكسبريس',f_global:'جلوبال',f_sl:'Smart List',f_pm:'Product Mix',f_fav:'المفضلة',f_recent:'آخر ما شاهدته',f_missing:'غير موجود',f_offers:'العروض',
@@ -24,6 +27,9 @@ const S={
   csv_h:'الباركود/الكود,التاريخ',csv_name:'اصناف_غير_موجودة.csv',
  },
  en:{
+  tagline:'Smart Pharmacy Assistant',tab_home:'Home',tab_cats:'Categories',tab_fav:'Favorites',tab_recent:'Recent',tab_more:'More',
+  cats_title:'Categories',cats_nahdi:'Shop by category',our_cats:'Our categories',sl_sel:'Smart List selection',pm_hi:'Product Mix highlights',viewed:'Recently viewed',
+  more_title:'More',m_lists:'Lists',m_settings:'Settings',m_lang:'Language',m_theme:'Dark mode',m_info:'About',home_upd:d=>`Homepage updated: ${d}`,from_nahdi:'From Nahdi Online',items_in:n=>`${n} products`,not_in_db:'Products not in our data are not shown',
   loading:'Loading products…',unpack:'Unpacking…',prepare:'Preparing…',loadfail:'Could not load the data — open the page again while online',
   items:n=>`${n} products`,online:'Online',offline:'Offline',ph:'Product name, code or barcode',clear:'Clear',scan:'Scan barcode',theme:'Dark mode',close:'Close',
   f_all:'All',f_express:'Express',f_global:'Global',f_sl:'Smart List',f_pm:'Product Mix',f_fav:'Favorites',f_recent:'Recently viewed',f_missing:'Not found',f_offers:'Offers',

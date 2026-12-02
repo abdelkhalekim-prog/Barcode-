@@ -1,5 +1,5 @@
 import {$} from './state.js';
-import {render} from './render.js';
+import {render,setHome} from './render.js';
 import {onInput} from './interactions.js';
 import {swReady} from './misc.js';
 import {t,LANG} from './i18n.js';
@@ -36,6 +36,8 @@ export async function load(){
         $('#loader').style.opacity=0;setTimeout(()=>{const l=$('#loader');if(l)l.remove();},350);
         const p=new URLSearchParams(location.search).get('q');
         if(p){$('#q').value=p;onInput();}else render();
+        // homepage content from Nahdi Online (separate small file; the last copy is kept for offline)
+        fetch('home.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(h=>{if(h){setHome(h);if(filter==='all'&&!$('#q').value.trim())render();}}).catch(()=>{});
       }
     };
   }catch(e){fail(e);}
