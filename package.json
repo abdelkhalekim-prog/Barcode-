@@ -1,0 +1,12 @@
+{
+  "name": "items-barcode",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite app",
+    "build": "vite build app"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

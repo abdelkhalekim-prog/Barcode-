@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قياس الأداء</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;margin:0;padding:16px;background:#f5f7fa;color:#1f2d3d}h1{font-size:18px;margin:0 0 4px}p{color:#667;font-size:13px;margin:4px 0 12px}
+button{font:600 15px system-ui;border:0;border-radius:10px;padding:12px 16px;background:#1d4f91;color:#fff;width:100%;margin:6px 0}button.l{background:#e6edf6;color:#1d4f91}
+pre{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;direction:ltr;text-align:left;min-height:60px}#st{font-weight:600;margin:8px 0}</style></head>
+<body><h1>قياس أداء تطبيق الأصناف</h1><p>افتح الصفحة على الموبايل وهو متصل بالنت، واضغط «ابدأ القياس». القياس ياخد من دقيقة لـ 3 دقايق ومش بيغيّر أي حاجة في التطبيق.</p>
+<button id="go">ابدأ القياس</button><div id="st"></div><pre id="out"></pre><button class="l" id="cp" hidden>انسخ النتيجة لإرسالها</button>
+<script src="fns.js"></script><script>let ITEMS,HAY,bcMap,codeIndex;</script><script src="bench.js"></script>
+<script>
+const $=s=>document.querySelector(s),R={};const st=m=>{$('#st').textContent=m;};const r0=n=>Math.round(n);
+function show(){const L=[];L.push('Device: '+navigator.userAgent);L.push(`cores ${navigator.hardwareConcurrency||'?'} · RAM ${navigator.deviceMemory||'?'} GB · net ${(navigator.connection&&navigator.connection.effectiveType)||'?'} ${(navigator.connection&&navigator.connection.downlink)||''}Mbps`);
+ if(R.cold){L.push('','TODAY — first visit (ms)');for(const k of ['download','gunzip','parse','norm','barcodes'])L.push(`  ${k}: ${r0(R.cold[k])}`);L.push(`  file: ${R.cold.mb.toFixed(2)} MB`);L.push(`  UI frozen up to: ${r0(R.longest)} ms`);}
+ if(R.warm){L.push('','TODAY — every later open (ms)',`  prepare: ${r0(R.warm.prepare)}`);}
+ if(R.search){L.push('','TODAY — search (ms · results)');for(const q in R.search)L.push(`  ${q}: ${R.search[q][0]} · ${R.search[q][1]}`);}
+ if(R.worker){L.push('','AFTER — in Web Worker',`  total: ${r0(R.worker.total)} ms · UI frozen: ${r0(R.workerLongest)} ms`);}
+ if(R.idb){L.push('','AFTER — later open from IndexedDB',`  read: ${r0(R.idb)} ms (save once: ${r0(R.idbPut)} ms)`);}
+ if(R.wsearch){L.push('','AFTER — word index (build once '+r0(R.wbuild)+' ms)');for(const q in R.wsearch)L.push(`  ${q}: ${R.wsearch[q][0]} · ${R.wsearch[q][1]}`);}
+ $('#out').textContent=L.join('\n');}
+const nap=()=>new Promise(r=>setTimeout(r,300));
+$('#go').onclick=async()=>{$('#go').disabled=true;
+ try{let longest=0;const po=new PerformanceObserver(l=>{for(const e of l.getEntries())longest=Math.max(longest,e.duration);});try{po.observe({type:'longtask'});}catch(e){}
+  st('1/5 تحميل وتجهيز زي النهارده…');await nap();R.cold=await loadCurrent(true);await nap();R.longest=longest;po.disconnect();show();
+  st('2/5 فتح تاني من الكاش…');await nap();R.warm=await loadCurrent(false);show();
+  st('3/5 البحث…');await nap();R.search=timeAll(search);show();
+  st('4/5 التجهيز في Worker…');await nap();let wl=0;const po2=new PerformanceObserver(l=>{for(const e of l.getEntries())wl=Math.max(wl,e.duration);});try{po2.observe({type:'longtask'});}catch(e){}
+  const t=performance.now();const wt=await new Promise(ok=>{const w=new Worker('worker.js');w.onmessage=e=>{ok(e.data);w.terminate();};});R.worker={total:performance.now()-t,...wt};await nap();R.workerLongest=wl;po2.disconnect();show();
+  st('5/5 IndexedDB وفهرس الكلمات…');await nap();const db=await idb();let t2=performance.now();await idbPut(db,'p',{items:ITEMS,hay:HAY});R.idbPut=performance.now()-t2;
+  t2=performance.now();await idbGet(db,'p');R.idb=performance.now()-t2;await idbPut(db,'p',null);
+  t2=performance.now();buildW();R.wbuild=performance.now()-t2;R.wsearch=timeAll(wsearch);show();
+  st('خلص ✓ اضغط «انسخ النتيجة» وابعتها');$('#cp').hidden=false;
+ }catch(e){st('حصل خطأ: '+e);show();$('#cp').hidden=false;}};
+$('#cp').onclick=()=>{navigator.clipboard.writeText($('#out').textContent).then(()=>st('اتنسخت ✓'),()=>st('انسخها يدوي من الصندوق'));};
+</script></body></html>
