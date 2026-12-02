@@ -428,7 +428,7 @@ function fuzzy(toks){
 
 /* ---------- render ---------- */
 function esc(s){return (s??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function imgUrl(p,size){return p?IMGBASE+p+`?width=${size}&height=${size}&canvas=${size},${size}&optimize=high&bg-color=255,255,255&fit=bounds`:'';}
+function imgUrl(p,size){if(p&&p.startsWith('http')){const [f,t]=p.split('|');return t||f;}return p?IMGBASE+p+`?width=${size}&height=${size}&canvas=${size},${size}&optimize=high&bg-color=255,255,255&fit=bounds`:'';}
 function fmt(v){const n=parseFloat(v);if(!(n>0))return'';return (Math.round(n*100)/100).toString();}
 function priceInfo(it){
   const store=fmt(it[F.price]),on=fmt(it[F.op]),disc=fmt(it[F.dp]);

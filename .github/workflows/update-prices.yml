@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '7 3 * * 1'
   workflow_dispatch:
+    inputs:
+      max_google:
+        description: 'أقصى عدد بحث في صور جوجل'
+        default: '2500'
 
 permissions:
   contents: write
@@ -32,18 +36,25 @@ jobs:
         working-directory: tools
         run: python enrich.py ../master.pack skus.json new.jsonl 6 300
 
+      - name: صور جوجل للأصناف اللي مالهاش صورة
+        working-directory: tools
+        env:
+          SERPER_KEY: ${{ secrets.SERPER_KEY }}
+        run: |
+          python merge.py online.jsonl new.jsonl
+          python gimg.py ../master.pack img.json online.jsonl gimg.json productmix.json ${{ github.event.inputs.max_google || '2500' }}
+
       - name: بناء ملف الداتا
         working-directory: tools
         run: |
-          python merge.py online.jsonl new.jsonl
-          python build_data.py ../master.pack img.json online.jsonl ../data.pack smartlist.json productmix.json
+          python build_data.py ../master.pack img.json online.jsonl ../data.pack smartlist.json productmix.json gimg.json
           sed -i -E "s/const CACHE='asnaf-v7[^']*';/const CACHE='asnaf-v7-$(date +%Y%m%d)';/" ../sw.js
 
       - name: حفظ ونشر
         run: |
           git config user.name "nahdi-prices-bot"
           git config user.email "nahdi-prices-bot@users.noreply.github.com"
-          git add data.pack sw.js tools/online.jsonl tools/img.json
+          git add data.pack sw.js tools/online.jsonl tools/img.json tools/gimg.json
           git commit -m "تحديث الأسعار من النهدي أونلاين $(date +%Y-%m-%d)" || { echo "مفيش تغيير"; exit 0; }
           git pull --rebase origin main
           git push origin HEAD:main

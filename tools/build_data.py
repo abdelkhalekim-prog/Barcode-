@@ -9,6 +9,8 @@ slf = sys.argv[5] if len(sys.argv) > 5 else ''
 sl = json.load(open(slf, encoding='utf-8')) if slf else {}
 pmf = sys.argv[6] if len(sys.argv) > 6 else ''
 pm = json.load(open(pmf)) if pmf else {}
+gf = sys.argv[7] if len(sys.argv) > 7 else ''
+gimg = json.load(open(gf, encoding='utf-8')) if gf else {}
 
 def tier(x):
     # productmix.json holds only the level (3 = top, 2, 1); the monthly multiplier is never stored
@@ -31,7 +33,8 @@ for it in d['items']:
     r = on.get(code, {})
     # the product's main photo from its page comes first; the sitemap image is only a fallback
     # (the sitemap often lists ingredients / back-of-pack shots first)
-    im = r.get('i') or img.get(code, '')
+    # last resort: a Google-image result ("full|thumb", kept as full URLs)
+    im = r.get('i') or img.get(code, '') or gimg.get(code, '')
     if im.startswith(PRE): im = im[len(PRE):]
     t = {'express': 'e', 'global': 'g'}.get(r.get('g', '').lower(), '')
     op = num(r.get('p')) if 'p' in r else ''
