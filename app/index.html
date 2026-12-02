@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2c6ba4">
-<title>بحث الأصناف</title>
+<meta name="theme-color" content="#ffffff" id="themeColor">
+<title>Product Hub</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-
+<script>/* theme + language before first paint, so there is no flash */
+try{var th=JSON.parse(localStorage.getItem('theme'))||'auto',lg=JSON.parse(localStorage.getItem('lang'))||'ar';
+document.documentElement.dataset.theme=th==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):th;
+document.documentElement.lang=lg;document.documentElement.dir=lg==='ar'?'rtl':'ltr';}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -31,70 +34,105 @@
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
   <symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
 </svg>
 
 <div id="loader">
-  <div class="logo"><svg class="i"><use href="#i-bars"/></svg></div>
-  <div class="t" id="ltxt">جاري تحميل الأصناف…</div>
+  <div class="lmark"><svg class="i"><use href="#i-bars"/></svg></div>
+  <div class="lname">Product Hub</div>
   <div class="bar"><div class="fill" id="lfill"></div></div>
+  <div class="ltxt" id="ltxt" data-t="loading">جاري تحميل الأصناف…</div>
 </div>
 
 <div class="app">
-  <header>
+  <header class="top">
     <div class="brand">
-      <div class="logo"><svg class="i"><use href="#i-bars"/></svg></div>
-      <div><h1>بحث الأصناف</h1><div class="sub" id="subcount">—</div></div>
-      <div class="sp"></div>
-      <div class="net" id="net">أوفلاين</div>
+      <div class="mark"><svg class="i"><use href="#i-bars"/></svg></div>
+      <div class="bt"><b>Product Hub</b><span id="subcount">—</span></div>
     </div>
-    <div class="searchbar">
-      <div class="inp">
-        <svg class="i"><use href="#i-search"/></svg>
-        <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="الاسم أو الكود أو الباركود">
-        <button class="clear" id="clear" aria-label="مسح"><svg class="i"><use href="#i-x"/></svg></button>
-      </div>
-      <button class="scanbtn" id="scan" aria-label="مسح باركود"><svg class="i"><use href="#i-scan"/></svg></button>
-    </div>
-    <div class="chips" id="chips">
-      <button class="chip active" data-f="all">الكل</button>
-      <button class="chip" data-f="express"><svg class="i"><use href="#i-bolt"/></svg>إكسبريس</button>
-      <button class="chip" data-f="global"><svg class="i"><use href="#i-globe"/></svg>جلوبال</button>
-      <button class="chip" data-f="pm" aria-label="PM"><svg class="i" style="fill:currentColor"><use href="#i-star"/></svg></button>
-      <button class="chip" data-f="fav"><svg class="i"><use href="#i-heart"/></svg>المفضلة</button>
-      <button class="chip" data-f="recent"><svg class="i"><use href="#i-clock"/></svg>الأخير</button>
-      <button class="chip" data-f="missing"><svg class="i"><use href="#i-inbox"/></svg>مش موجود</button>
+    <div class="tools">
+      <span class="net" id="net"><i></i><span></span></span>
+      <button class="tbtn lang" id="langBtn" aria-label="Language">EN</button>
+      <button class="tbtn" id="themeBtn" data-ta="theme" aria-label="الوضع الليلي"><svg class="i"><use href="#i-moon"/></svg></button>
     </div>
   </header>
+  <div class="searchwrap">
+    <div class="search">
+      <svg class="i s"><use href="#i-search"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-tp="ph" placeholder="اسم الصنف أو الكود أو الباركود">
+      <button class="clear" id="clear" data-ta="clear" aria-label="مسح"><svg class="i"><use href="#i-x"/></svg></button>
+      <button class="scan" id="scan" data-ta="scan" aria-label="مسح باركود"><svg class="i"><use href="#i-scan"/></svg></button>
+    </div>
+    <nav class="chips" id="chips">
+      <button class="chip active" data-f="all" data-t="f_all">الكل</button>
+      <button class="chip" data-f="express"><svg class="i"><use href="#i-bolt"/></svg><span data-t="f_express">إكسبريس</span></button>
+      <button class="chip" data-f="global"><svg class="i"><use href="#i-globe"/></svg><span data-t="f_global">جلوبال</span></button>
+      <button class="chip" data-f="sl"><svg class="i"><use href="#i-spark"/></svg><span data-t="f_sl">Smart List</span></button>
+      <button class="chip" data-f="pm"><svg class="i"><use href="#i-link"/></svg><span data-t="f_pm">Product Mix</span></button>
+      <button class="chip" data-f="fav"><svg class="i"><use href="#i-heart"/></svg><span data-t="f_fav">المفضلة</span></button>
+    </nav>
+  </div>
   <main id="main"></main>
 </div>
 
-<button class="btn fab" id="exportMissing"><svg class="i"><use href="#i-down"/></svg>تصدير القائمة</button>
+<button class="fab" id="exportMissing"><svg class="i"><use href="#i-down"/></svg><span data-t="export">تصدير القائمة</span></button>
 
 <div class="scanner" id="scanner">
   <video id="video" playsinline muted></video>
   <div class="frame"><div class="box"><div class="laser"></div></div></div>
-  <div class="stop"><b>امسح الباركود</b><button class="rbtn" id="closeScan" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="sbot"><span id="scanHint">وجّه الكاميرا على الباركود</span><button class="rbtn" id="torch" style="display:none" aria-label="فلاش"><svg class="i"><use href="#i-flash"/></svg></button></div>
+  <div class="stop"><b data-t="scan_title">امسح الباركود</b><button class="rbtn" id="closeScan" data-ta="close" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sbot"><span id="scanHint"></span><button class="rbtn" id="torch" style="display:none" aria-label="Flash"><svg class="i"><use href="#i-flash"/></svg></button></div>
+</div>
+
+<div class="qpop" id="qpop">
+  <div class="qcard">
+    <div class="qname" id="qName"></div>
+    <div class="qview" id="qView"></div>
+    <div class="qnum" id="qNum"></div>
+    <div class="qacts"><button class="btn soft" id="qOpen"><svg class="i"><use href="#i-info"/></svg><span data-t="details">التفاصيل</span></button><button class="btn" id="qClose" data-t="close">إغلاق</button></div>
+  </div>
 </div>
 
 <div class="modal" id="modal">
   <div class="sheet" id="sheet">
     <div class="grab"></div>
-    <button class="x" id="mClose" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button>
-    <div class="head">
+    <button class="x" id="mClose" data-ta="close" aria-label="إغلاق"><svg class="i"><use href="#i-x"/></svg></button>
+    <section class="phead">
       <div class="pimg" id="mImg"></div>
-      <div style="min-width:0"><div class="sname" id="mName"></div><div class="sen" id="mEn"></div><div class="stags" id="mTags"></div><div class="scat" id="mCat"></div></div>
-    </div>
-    <div class="prices" id="mPrices"></div>
-    <div class="bcview" id="bcView"></div>
-    <div class="bcnum" id="bcNum"></div>
-    <div class="seg">
-      <button class="active" id="tgQR"><svg class="i"><use href="#i-qr"/></svg>QR</button>
-      <button id="tg1D"><svg class="i"><use href="#i-bars"/></svg>خطي</button>
-      <button id="tgBright"><svg class="i"><use href="#i-sun"/></svg>سطوع</button>
-    </div>
-    <div class="bcother" id="bcOther"></div>
+      <div class="pmeta">
+        <div class="badges" id="mTags"></div>
+        <h2 id="mName"></h2>
+        <div class="alt" id="mEn"></div>
+        <div class="cat" id="mCat"></div>
+      </div>
+    </section>
+    <section class="pprice" id="mPrices"></section>
+    <section class="pcode">
+      <div class="bcwrap">
+        <div class="bcview" id="bcView"></div>
+        <div class="bcside">
+          <div class="bcnum" id="bcNum"></div>
+          <div class="seg">
+            <button class="active" id="tgQR">QR</button>
+            <button id="tg1D" data-t="linear">خطي</button>
+          </div>
+          <div class="bcbtns">
+            <button class="ibtn" id="tgBig" data-ta="expand" aria-label="تكبير"><svg class="i"><use href="#i-expand"/></svg></button>
+            <button class="ibtn" id="tgBright" data-ta="bright" aria-label="سطوع"><svg class="i"><use href="#i-sun"/></svg></button>
+            <button class="ibtn" id="cpBc" data-ta="copy_bc" aria-label="نسخ الباركود"><svg class="i"><use href="#i-copy"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="bcother" id="bcOther"></div>
+    </section>
     <div class="acts" id="mActs"></div>
+    <div id="mIntel"></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -103,6 +141,6 @@
 <script src="./jsbarcode.min.js"></script>
 <script type="module" src="./src/main.js"></script>
 
-<template id="tplbox"><svg class="i" style="width:30px;height:30px;color:#a3b1c4"><use href="#i-pill"/></svg></template>
+<template id="tplbox"><svg class="i ph"><use href="#i-pill"/></svg></template>
 </body>
 </html>

@@ -61,6 +61,19 @@ def save():
         with open(os.path.join(OUT, k + '.json'), 'w', encoding='utf-8') as f:
             json.dump(v, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
 
+def push():
+    # publish what is ready so far (the preview shows it without waiting for the whole run)
+    import subprocess
+    b = os.environ.get('GITHUB_REF_NAME', 'dev')
+    sh = lambda *c: subprocess.run(list(c), capture_output=True)
+    sh('git', 'add', 'details')
+    if sh('git', 'diff', '--cached', '--quiet').returncode == 0: return
+    sh('git', 'commit', '-m', f'تفاصيل المنتجات (دفعة {n[0]})')
+    for _ in range(3):
+        if sh('git', 'pull', '--rebase', '-X', 'theirs', 'origin', b).returncode == 0 and sh('git', 'push', 'origin', 'HEAD:' + b).returncode == 0:
+            print('pushed', n[0], flush=True); return
+        time.sleep(5)
+
 def work(sku):
     if time.time() - t0 > budget: return
     rec = {'u': today, 'src': f'https://www.nahdionline.com/ar-sa/x/pdp/{sku}'}
@@ -74,6 +87,8 @@ def work(sku):
         files.setdefault(sku[:5], {})[sku] = rec  # saved even when empty, so it is not read again for 30 days
         if n[0] % 500 == 0:
             save(); print(n[0], 'read', n[1], 'with text', round((time.time() - t0) / 60), 'min', flush=True)
+        if os.environ.get('PUSH_EVERY') and n[0] % int(os.environ['PUSH_EVERY']) == 0:
+            push()
 
 with cf.ThreadPoolExecutor(workers) as ex:
     list(ex.map(work, live))

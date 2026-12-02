@@ -1,5 +1,6 @@
 import './styles.css';
 import './state.js';
+import './i18n.js';
 import './text.js';
 import './render.js';
 import './interactions.js';

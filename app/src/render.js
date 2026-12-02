@@ -3,10 +3,11 @@ import {searchAsync} from './data.js';
 import {addMissing,setFilter} from './interactions.js';
 import {openItem} from './sheet.js';
 import {toast} from './misc.js';
+import {t,num,names,isAr} from './i18n.js';
 
 /* ---------- render ---------- */
 export function esc(s){return (s??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-export function imgUrl(p,size){if(p&&p.startsWith('http')){const [f,t]=p.split('|');return t||f;}return p?IMGBASE+p+`?width=${size}&height=${size}&canvas=${size},${size}&optimize=high&bg-color=255,255,255&fit=bounds`:'';}
+export function imgUrl(p,size){if(p&&p.startsWith('http')){const [f,tb]=p.split('|');return tb||f;}return p?IMGBASE+p+`?width=${size}&height=${size}&canvas=${size},${size}&optimize=high&bg-color=255,255,255&fit=bounds`:'';}
 export function fmt(v){const n=parseFloat(v);if(!(n>0))return'';return (Math.round(n*100)/100).toString();}
 export function priceInfo(it){
   const store=fmt(it[F.price]),on=fmt(it[F.op]),disc=fmt(it[F.dp]);
@@ -20,45 +21,85 @@ export function priceInfo(it){
   return{v:'',src:'',vat,on,disc};
 }
 export function pct(pi){return Math.round((1-pi.disc/pi.on)*100);}
-export function offTag(pi){return pi.disc&&pi.on?`<span class="tag off">خصم ${pct(pi)}%</span>`:'';}
-export function row(l,v,old){return `<div class="pbox" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center"><div class="l">${l}</div><div class="v" style="font-size:17px">${v} <small>ر.س</small>${old?`<s>${old}</s>`:''}</div></div>`;}
-export function pmTag(p){return p?`<span class="pmi${p===3?' top':''}"><svg class="i"><use href="#i-star"/></svg></span>`:'';}
-export function tagHTML(t){return t==='e'?'<span class="tag e"><svg class="i"><use href="#i-bolt"/></svg>إكسبريس</span>':t==='g'?'<span class="tag g"><svg class="i"><use href="#i-globe"/></svg>جلوبال</span>':'';}
+const ico=(n,c,title)=>`<i class="${c}" title="${esc(title)}"><svg class="i"><use href="#i-${n}"/></svg></i>`;
+/** small indicators: Express / Global, Smart List, Product Mix (level 3 = priority) */
+export function indicators(it){
+  let h='';
+  if(it[F.type]==='e')h+=ico('bolt','e',t('b_express'));else if(it[F.type]==='g')h+=ico('globe','g',t('b_global'));
+  if(it[F.sl])h+=ico('spark','sl',t('b_sl'));
+  if(it[F.pm])h+=ico('link','pm'+(it[F.pm]===3?' pm3':''),t('b_pm')+(it[F.pm]===3?' · '+t('b_pm3'):''));
+  return h?`<span class="ind">${h}</span>`:'';
+}
+export function badges(it){
+  let h='';
+  if(it[F.type]==='e')h+=`<span class="badge e"><svg class="i"><use href="#i-bolt"/></svg>${t('b_express')}</span>`;
+  else if(it[F.type]==='g')h+=`<span class="badge g"><svg class="i"><use href="#i-globe"/></svg>${t('b_global')}</span>`;
+  if(it[F.sl])h+=`<span class="badge sl"><svg class="i"><use href="#i-spark"/></svg>${t('b_sl')}</span>`;
+  if(it[F.pm])h+=`<span class="badge pm"><svg class="i"><use href="#i-link"/></svg>${t('b_pm')}${it[F.pm]===3?' · '+t('b_pm3'):''}</span>`;
+  return h;
+}
+function thumbHTML(im,size,cls){
+  return im?`<img loading="lazy" decoding="async" alt="" src="${imgUrl(im,size)}" onload="this.classList.add('ok')" onerror="this.replaceWith(document.querySelector('#tplbox').content.cloneNode(true))">`:'<svg class="i ph"><use href="#i-pill"/></svg>';
+}
+function offerHTML(pi){return pi.disc&&pi.on?`<span class="off">${t('p_online')} ${pi.disc} · −${pct(pi)}%</span>`:'';}
 export function card(idx){
   const it=ITEMS[idx],pi=priceInfo(it),on=fav.has(it[0]);
-  const d=document.createElement('div');d.className='card'+(it[F.pm]===3?' pm3':it[F.pm]?' pm':'');d.dataset.idx=idx;
-  const im=it[F.img];
-  d.innerHTML=`<div class="thumb${im?'':' none'}">${im?`<img loading="lazy" decoding="async" alt="" src="${imgUrl(im,160)}" onload="this.classList.add('ok')" onerror="this.parentNode.classList.add('none');this.replaceWith(document.querySelector('#tplbox').content.cloneNode(true))">`:'<svg class="i"><use href="#i-box"/></svg>'}</div>
+  const [nm]=names(it);
+  const d=document.createElement('div');d.className='card';d.dataset.idx=idx;
+  d.innerHTML=`<div class="thumb">${thumbHTML(it[F.img],160)}</div>
   <div class="info">
-    <div class="nm">${hl(it[2]||it[1])}</div>
-    ${it[1]&&it[1]!==it[2]?`<div class="en">${hl(it[1])}</div>`:''}
-    <div class="row">
-      ${pi.v?`<span class="price">${pi.v}<small>ر.س</small></span>`:'<span class="price na">—</span>'}
-      ${offTag(pi)}${pmTag(it[F.pm])}${tagHTML(it[F.type])}
-      <span class="code">${esc(it[0])}</span>
+    <div class="nm">${hl(nm)}</div>
+    <div class="sub">${it[F.brand]?`<span dir="auto">${esc(it[F.brand])}</span> · `:''}<span class="code">${hl(it[0])}</span></div>
+    <div class="prow">
+      ${pi.v?`<span class="price">${pi.v}<small>${t('cur')}</small></span>`:'<span class="price na">—</span>'}
+      ${offerHTML(pi)}${indicators(it)}
     </div>
   </div>
-  <button class="star${on?' on':''}" data-star="${it[0]}" aria-label="مفضلة"><svg class="i"><use href="#i-heart"/></svg></button>`;
+  <div class="side">
+    <button class="ibtn fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button>
+    <button class="ibtn" data-qr="${idx}" aria-label="QR"><svg class="i"><use href="#i-qr"/></svg></button>
+  </div>`;
   return d;
+}
+function mini(idx){
+  const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it);
+  return `<div class="mini" data-idx="${idx}"><div class="im">${thumbHTML(it[F.img],160)}</div><div class="n">${esc(nm)}</div>
+    <div class="p">${pi.disc&&pi.on?`${pi.disc}<s>${pi.on}</s>`:pi.v||'—'}</div></div>`;
 }
 export function hl(s){
   let e=esc(s);if(!HLT.length)return e;
-  // highlight raw query tokens in display text (case-insensitive, latin/digits only + arabic exact)
-  for(const t of HLT){if(t.length<2)continue;
-    const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');e=e.replace(re,'<mark>$1</mark>');}
+  for(const tk of HLT){if(tk.length<2)continue;
+    const re=new RegExp('('+tk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');e=e.replace(re,'<mark>$1</mark>');}
   return e;
+}
+let OFFERS=null;
+export function offers(){
+  if(OFFERS)return OFFERS;
+  const o=[];for(let i=0;i<ITEMS.length;i++){const it=ITEMS[i];if(+it[F.dp]>0&&+it[F.op]>+it[F.dp])o.push(i);}
+  // Express first, then priority products, then the biggest discount
+  const r=i=>1-ITEMS[i][F.dp]/ITEMS[i][F.op];
+  o.sort((a,b)=>(ITEMS[b][F.type]==='e')-(ITEMS[a][F.type]==='e')||(ITEMS[b][F.pm]||0)-(ITEMS[a][F.pm]||0)||r(b)-r(a));
+  return OFFERS=o;
 }
 export function applyType(list){
   if(filter==='express')return list.filter(i=>ITEMS[i][F.type]==='e');
   if(filter==='global')return list.filter(i=>ITEMS[i][F.type]==='g');
   if(filter==='pm')return list.filter(i=>ITEMS[i][F.pm]);
+  if(filter==='sl')return list.filter(i=>ITEMS[i][F.sl]);
+  if(filter==='offers')return list.filter(i=>+ITEMS[i][F.dp]>0);
   return list;
 }
-export function hint(icon,title,sub){return `<div class="hint"><div class="ic"><svg class="i"><use href="#i-${icon}"/></svg></div><b>${title}</b><br>${sub}</div>`;}
-export function startScreen(){
-  return `<div class="hint"><div class="ic"><svg class="i"><use href="#i-search"/></svg></div>
-  اكتب الاسم أو الكود أو امسح الباركود
-  <div class="ver">${BUILT?'تحديث الأسعار: '+BUILT:''}</div></div>`;
+export function empty(icon,title,sub){return `<div class="empty"><div class="ic"><svg class="i"><use href="#i-${icon}"/></svg></div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>`;}
+function home(){
+  const rec=recent.map(c=>codeIndex.get(c)).filter(x=>x!=null).slice(0,12);
+  const of=offers().slice(0,12);
+  const tile=(f,icon,cls,label,n)=>`<button class="qt ${cls}" data-go="${f}"><span class="ic"><svg class="i"><use href="#i-${icon}"/></svg></span><b>${label}</b><span>${num(n)}</span></button>`;
+  return `<div class="sec"><div class="sech"><h3>${t('quick')}</h3></div><div class="quick">
+    ${tile('sl','spark','','Smart List',nSL)}${tile('fav','heart','r',t('f_fav'),fav.size)}${tile('recent','clock','a',t('q_recent'),recent.length)}${tile('missing','inbox','g',t('f_missing'),missing.length)}
+  </div></div>
+  ${rec.length?`<div class="sec"><div class="sech"><h3>${t('recent')}</h3><button data-go="recent">${t('seeall')}</button></div><div class="hscroll">${rec.map(mini).join('')}</div></div>`:''}
+  ${of.length?`<div class="sec"><div class="sech"><h3>${t('offers')}</h3><button data-go="offers">${t('seeall')} · ${num(offers().length)}</button></div><div class="hscroll">${of.map(mini).join('')}</div></div>`:''}
+  <div class="foot">${BUILT?t('updated',BUILT):''}</div>`;
 }
 let RSEQ=0;
 export async function render(){
@@ -70,47 +111,47 @@ export async function render(){
   $('#exportMissing').style.display=filter==='missing'&&missing.length?'inline-flex':'none';
   const q=$('#q').value.trim();
   if(filter==='missing'){
-    if(!missing.length){main.innerHTML=hint('inbox','القائمة فاضية','');return;}
-    main.insertAdjacentHTML('beforeend',`<div class="count"><span><b>${missing.length}</b> صنف مش موجود</span></div>`);
-    missing.slice().reverse().forEach(m=>{main.insertAdjacentHTML('beforeend',`<div class="card" style="cursor:default"><div class="info">
-      <div class="nm" style="direction:ltr;text-align:right">${esc(m.q)}</div><div class="en">${new Date(m.t).toLocaleString('ar-EG')}</div>
-      <div class="row"><button class="btn ghost" style="padding:7px 12px;font-size:13px" data-copy="${esc(m.q)}">نسخ</button>
-      <button class="btn ghost" style="padding:7px 12px;font-size:13px;color:var(--danger)" data-del="${esc(m.q)}">حذف</button></div></div></div>`);});
+    if(!missing.length){main.innerHTML=empty('inbox',t('e_missing'),'');return;}
+    main.insertAdjacentHTML('beforeend',`<div class="count"><span>${t('missing_n',`<b>${num(missing.length)}</b>`)}</span></div><div class="list" id="mlist"></div>`);
+    $('#mlist').innerHTML=missing.slice().reverse().map(m=>`<div class="mrow"><div class="q">${esc(m.q)}<small>${new Date(m.t).toLocaleString()}</small></div>
+      <button class="btn line" data-copy="${esc(m.q)}">${t('copy')}</button><button class="btn line" style="color:var(--red)" data-del="${esc(m.q)}">${t('del')}</button></div>`).join('');
     return;
   }
   let list;
   if(filter==='fav'){list=[...fav].map(c=>codeIndex.get(c)).filter(x=>x!=null);
-    if(!list.length){main.innerHTML=hint('heart','مفيش مفضلة','');return;}}
+    if(!list.length){main.innerHTML=empty('heart',t('e_fav'),'');return;}}
   else if(filter==='recent'){list=recent.map(c=>codeIndex.get(c)).filter(x=>x!=null);
-    if(!list.length){main.innerHTML=hint('clock','مفيش أصناف','');return;}}
-  else{
-    if(!q&&filter==='pm'){
-      list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][12])list.push(i);
-      list.sort((a,b)=>ITEMS[b][12]-ITEMS[a][12]||HAYLEN[a]-HAYLEN[b]);
-    }else if(!q){const H={express:['bolt',`${nExp.toLocaleString('ar-EG')} صنف إكسبريس`],global:['globe',`${nGlob.toLocaleString('ar-EG')} صنف جلوبال`]};
-      main.innerHTML=filter==='all'?startScreen():hint(H[filter][0],H[filter][1],'');return;}
-    else{
-    // (results were fetched from the worker at the top of render)
+    if(!list.length){main.innerHTML=empty('clock',t('e_recent'),'');return;}}
+  else if(!q&&filter==='offers'){list=offers();if(!list.length){main.innerHTML=empty('tag',t('e_offers'),'');return;}}
+  else if(!q&&filter==='pm'){
+    list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][12])list.push(i);
+    list.sort((a,b)=>ITEMS[b][12]-ITEMS[a][12]||HAYLEN[a]-HAYLEN[b]);
+  }else if(!q&&filter==='sl'){
+    list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][F.sl])list.push(i);
+    list.sort((a,b)=>(ITEMS[b][12]||0)-(ITEMS[a][12]||0)||HAYLEN[a]-HAYLEN[b]);
+  }else if(!q){
+    if(filter==='all'){main.innerHTML=home();return;}
+    main.innerHTML=empty(filter==='express'?'bolt':'globe',t('hint_'+filter,num(filter==='express'?nExp:nGlob)),'');return;
+  }else{
     list=applyType(lastRes);
     if(!list.length){
       const isNum=/^\d{6,}$/.test(q);
-      main.innerHTML=`<div class="notfound"><svg class="i" style="width:40px;height:40px;color:var(--mut2)"><use href="#i-inbox"/></svg>
-        <h3>${lastRes.length?'مفيش نتايج من النوع ده':'الصنف مش موجود'}</h3><p>${esc(q)}</p>
-        ${lastRes.length?'<button class="btn ghost" id="toAll">اعرض كل الأنواع</button>':`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button class="btn" id="recMiss">سجّله</button>
-        ${isNum?`<a class="btn ghost" target="_blank" rel="noopener" href="https://www.nahdionline.com/ar-sa/x/pdp/${encodeURIComponent(q)}"><svg class="i"><use href="#i-ext"/></svg>النهدي أونلاين</a>`:''}</div>`}</div>`;
-      const r=$('#recMiss');if(r)r.onclick=()=>{addMissing(q);toast('اتسجّل في «مش موجود»');};
+      main.innerHTML=`<div class="empty"><div class="ic"><svg class="i"><use href="#i-inbox"/></svg></div>
+        <h3>${lastRes.length?t('nf_type'):t('nf')}</h3><p>${esc(q)}</p>
+        ${lastRes.length?`<button class="btn soft" id="toAll">${t('showall')}</button>`:`<div class="rowbtns">
+        <button class="btn" id="recMiss">${t('record')}</button>
+        ${isNum?`<a class="btn line" target="_blank" rel="noopener" href="https://www.nahdionline.com/${isAr()?'ar':'en'}-sa/x/pdp/${encodeURIComponent(q)}"><svg class="i"><use href="#i-ext"/></svg>${t('nahdi')}</a>`:''}</div>`}</div>`;
+      const r=$('#recMiss');if(r)r.onclick=()=>{addMissing(q);toast(t('t_recorded'));};
       const a=$('#toAll');if(a)a.onclick=()=>setFilter('all');
       return;
     }
-    }
   }
-  main.insertAdjacentHTML('beforeend',`<div class="count"><span><b>${list.length.toLocaleString('ar-EG')}</b> نتيجة</span><span></span></div>`);
-  const box=document.createElement('div');main.appendChild(box);
+  main.insertAdjacentHTML('beforeend',`<div class="count"><span>${t('results',`<b>${num(list.length)}</b>`)}</span></div>`);
+  const box=document.createElement('div');box.className='list';main.appendChild(box);
   const more=()=>{const f=document.createDocumentFragment();const end=Math.min(list.length,shown+PAGE);
     for(;shown<end;shown++)f.appendChild(card(list[shown]));box.appendChild(f);
     const old=$('#moreBtn');if(old)old.remove();
-    if(shown<list.length){const b=document.createElement('button');b.className='btn ghost more';b.id='moreBtn';b.textContent='عرض المزيد ('+(list.length-shown).toLocaleString('ar-EG')+')';b.onclick=more;main.appendChild(b);io.observe(b);}};
+    if(shown<list.length){const b=document.createElement('button');b.className='more';b.id='moreBtn';b.textContent=t('more',num(list.length-shown));b.onclick=more;main.appendChild(b);io.observe(b);}};
   more();
   if(list.length===1&&/^\d{6,}$/.test(q)&&filter==='all'&&openOnSingle){openOnSingle=false;openItem(list[0]);}
 }

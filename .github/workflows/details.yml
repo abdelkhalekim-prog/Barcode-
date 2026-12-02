@@ -17,7 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: قراءة صفحات المنتجات (عربي + إنجليزي)
-        run: python tools/details.py master.pack tools/online.jsonl tools/productmix.json tools/smartlist.json 8 ${{ github.event.inputs.minutes || '300' }}
+        env: {PUSH_EVERY: '2000'}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python tools/details.py master.pack tools/online.jsonl tools/productmix.json tools/smartlist.json 8 ${{ github.event.inputs.minutes || '300' }}
       - name: حفظ
         run: |
           git config user.name "github-actions[bot]"

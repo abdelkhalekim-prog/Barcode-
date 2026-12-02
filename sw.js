@@ -1,4 +1,4 @@
-const CACHE='asnaf-v7-20261202d';
+const CACHE='hub-v1-20261202a';
 const IMG='asnaf-img';
 const IMG_MAX=1500;
 const ASSETS=['./','index.html','assets/app.js','assets/app.css','assets/worker.js','qrcode.js','jsbarcode.min.js','zxing.min.js','data.pack','manifest.webmanifest','icon-192.png','icon-512.png','fonts/montserrat-latin.woff2','fonts/tajawal-400-arabic.woff2','fonts/tajawal-500-arabic.woff2','fonts/tajawal-700-arabic.woff2','fonts/tajawal-800-arabic.woff2','fonts/tajawal-400-latin.woff2','fonts/tajawal-500-latin.woff2','fonts/tajawal-700-latin.woff2','fonts/tajawal-800-latin.woff2'];
