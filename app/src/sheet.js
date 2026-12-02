@@ -24,7 +24,7 @@ export function openItem(idx,keepOpen){
   // prices: shelf price first (incl. VAT where it applies), the Nahdi Online price / offer beside it
   const pi=priceInfo(it);let h='';
   if(pi.src==='s')h+=pbox(pi.vat===1?t('p_incl'):t('p_price'),pi.v,pi.vat===1?`${t('p_pre')} <span class="num">${pi.pre}</span>`:'');
-  if(pi.disc&&pi.on)h+=pbox(t('p_offer'),pi.disc,`<s class="num">${pi.on}</s> · <b class="num">−${pct(pi)}%</b>`,'deal');
+  if(pi.disc&&pi.on)h+=pbox(t('p_offer'),pi.disc,`<s class="num">${pi.on}</s> · <b class="num" dir="ltr">−${pct(pi)}%</b>`,'deal');
   else if(pi.on&&(pi.src==='o'||pi.on!==pi.v))h+=pbox(t('p_online'),pi.on);
   if(!h)h+=pbox(t('p_price'),'');
   h+=`<div class="pbox code" data-copy="${esc(it[0])}"><div class="l">${t('code')}</div><div class="v">${esc(it[0])}</div></div>`;
@@ -93,7 +93,7 @@ async function detailsFor(code){
   const all=await DET.get(k);if(all===null){DET.delete(k);return null;}
   return all[code]||{};
 }
-const SECS=[['desc','info'],['use','pill'],['feat','spark'],['ingr','list'],['warn','info']];
+const SECS=[['desc','doc'],['use','hand'],['feat','star'],['ingr','leaf'],['warn','shield']];
 async function intel(idx){
   const my=++intelSeq,it=ITEMS[idx],box=$('#mIntel');
   box.innerHTML=`<div class="intel"><div class="ld">${t('intel_loading')}</div></div>${related(idx)}`;
@@ -106,8 +106,8 @@ async function intel(idx){
     if(!x)h=`<div class="ld">${t('intel_none')}</div>`;
     else{
       const dirAttr=(d[L]?L:O)==='ar'?'rtl':'ltr';
-      SECS.forEach(([k,icon],i)=>{if(x[k])h+=`<details class="isec"${i<2?' open':''}><summary><svg class="i"><use href="#i-${icon}"/></svg>${t('s_'+k)}<svg class="i ch"><use href="#i-chev"/></svg></summary><div class="ib" dir="${dirAttr}">${esc(x[k])}</div></details>`;});
-      if(x.facts&&x.facts.length)h+=`<details class="isec"><summary><svg class="i"><use href="#i-tag"/></svg>${t('s_facts')}<svg class="i ch"><use href="#i-chev"/></svg></summary><div class="facts" dir="${dirAttr}">${x.facts.map(([a,b])=>`<span class="fact"><b>${esc(a)}:</b> ${esc(b)}</span>`).join('')}</div></details>`;
+      SECS.forEach(([k,icon],i)=>{if(x[k])h+=`<details class="isec ${k}"${i<2?' open':''}><summary><span class="si"><svg class="i"><use href="#i-${icon}"/></svg></span>${t('s_'+k)}<svg class="i ch"><use href="#i-chev"/></svg></summary><div class="ib" dir="${dirAttr}">${esc(x[k])}</div></details>`;});
+      if(x.facts&&x.facts.length)h+=`<details class="isec"><summary><span class="si"><svg class="i"><use href="#i-tag"/></svg></span>${t('s_facts')}<svg class="i ch"><use href="#i-chev"/></svg></summary><div class="facts" dir="${dirAttr}">${x.facts.map(([a,b])=>`<span class="fact"><b>${esc(a)}:</b> ${esc(b)}</span>`).join('')}</div></details>`;
       h+=`<div class="src">${t('source')}: <a href="${esc(d.src||nahdiUrl(it[0]))}" target="_blank" rel="noopener">${t('nahdi')}</a> · ${t('src_date',esc(d.u||''))}</div>`;
     }
   }
@@ -129,7 +129,7 @@ function related(idx){
   const mini=i=>{const x=ITEMS[i],pi=priceInfo(x),[n]=names(x),im=x[F.img];
     return `<div class="mini" data-idx="${i}"><div class="im">${im?`<img loading="lazy" alt="" src="${imgUrl(im,160)}" onerror="this.remove()">`:'<svg class="i ph"><use href="#i-pill"/></svg>'}</div><div class="n">${esc(n)}</div><div class="p">${pi.v||'—'}</div></div>`;};
   let h='';
-  if(recs.length)h+=`<div class="rel"><div class="sech"><h3>${t('recs')}</h3></div><div class="hscroll">${recs.slice(0,12).map(mini).join('')}</div></div>`;
-  if(same.length)h+=`<div class="rel"><div class="sech"><h3>${brand?t('same_brand'):t('related')}</h3></div><div class="hscroll">${same.slice(0,12).map(mini).join('')}</div></div>`;
+  if(recs.length)h+=`<div class="rel"><div class="sech"><h3><svg class="i"><use href="#i-link"/></svg>${t('recs')}</h3></div><div class="hscroll">${recs.slice(0,12).map(mini).join('')}</div></div>`;
+  if(same.length)h+=`<div class="rel"><div class="sech"><h3><svg class="i"><use href="#i-box"/></svg>${brand?t('same_brand'):t('related')}</h3></div><div class="hscroll">${same.slice(0,12).map(mini).join('')}</div></div>`;
   return h;
 }

@@ -41,7 +41,7 @@ export function badges(it){
 function thumbHTML(im,size,cls){
   return im?`<img loading="lazy" decoding="async" alt="" src="${imgUrl(im,size)}" onload="this.classList.add('ok')" onerror="this.replaceWith(document.querySelector('#tplbox').content.cloneNode(true))">`:'<svg class="i ph"><use href="#i-pill"/></svg>';
 }
-function offerHTML(pi){return pi.disc&&pi.on?`<span class="off">${t('p_online')} ${pi.disc} · −${pct(pi)}%</span>`:'';}
+function offerHTML(pi){return pi.disc&&pi.on?`<span class="off"><svg class="i"><use href="#i-pct"/></svg>${t('p_online')} <bdi>${pi.disc}</bdi> · <bdi dir="ltr">−${pct(pi)}%</bdi></span>`:'';}
 export function card(idx){
   const it=ITEMS[idx],pi=priceInfo(it),on=fav.has(it[0]);
   const [nm]=names(it);
@@ -62,9 +62,9 @@ export function card(idx){
   return d;
 }
 function mini(idx){
-  const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it);
-  return `<div class="mini" data-idx="${idx}"><div class="im">${thumbHTML(it[F.img],160)}</div><div class="n">${esc(nm)}</div>
-    <div class="p">${pi.disc&&pi.on?`${pi.disc}<s>${pi.on}</s>`:pi.v||'—'}</div></div>`;
+  const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it),deal=pi.disc&&pi.on;
+  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}</div><div class="n">${esc(nm)}</div>
+    <div class="p">${deal?`${pi.disc}<s>${pi.on}</s>`:pi.v||'—'}</div></div>`;
 }
 export function hl(s){
   let e=esc(s);if(!HLT.length)return e;
@@ -90,15 +90,24 @@ export function applyType(list){
   return list;
 }
 export function empty(icon,title,sub){return `<div class="empty"><div class="ic"><svg class="i"><use href="#i-${icon}"/></svg></div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>`;}
+let FEAT=null;
+function featured(){
+  if(FEAT)return FEAT;
+  // Smart List products to show first: with a photo, Product Mix priority, Express
+  const f=[];for(let i=0;i<ITEMS.length;i++){const x=ITEMS[i];if(x[F.sl]&&x[F.img])f.push(i);}
+  f.sort((a,b)=>(ITEMS[b][F.pm]||0)-(ITEMS[a][F.pm]||0)||(ITEMS[b][F.type]==='e')-(ITEMS[a][F.type]==='e')||(+ITEMS[b][F.dp]>0)-(+ITEMS[a][F.dp]>0));
+  return FEAT=f;
+}
+const chevIco='<svg class="i"><use href="#i-chev"/></svg>';
 function home(){
-  const rec=recent.map(c=>codeIndex.get(c)).filter(x=>x!=null).slice(0,12);
-  const of=offers().slice(0,12);
+  const ft=featured().slice(0,12),of=offers().slice(0,12);
   const tile=(f,icon,cls,label,n)=>`<button class="qt ${cls}" data-go="${f}"><span class="ic"><svg class="i"><use href="#i-${icon}"/></svg></span><b>${label}</b><span>${num(n)}</span></button>`;
-  return `<div class="sec"><div class="sech"><h3>${t('quick')}</h3></div><div class="quick">
+  const head=(icon,title,go,n)=>`<div class="sech"><h3><svg class="i"><use href="#i-${icon}"/></svg>${title}</h3><button data-go="${go}">${t('seeall')}${n?` · ${num(n)}`:''}${chevIco}</button></div>`;
+  return `<div class="sec"><div class="quick">
     ${tile('sl','spark','','Smart List',nSL)}${tile('fav','heart','r',t('f_fav'),fav.size)}${tile('recent','clock','a',t('q_recent'),recent.length)}${tile('missing','inbox','g',t('f_missing'),missing.length)}
   </div></div>
-  ${rec.length?`<div class="sec"><div class="sech"><h3>${t('recent')}</h3><button data-go="recent">${t('seeall')}</button></div><div class="hscroll">${rec.map(mini).join('')}</div></div>`:''}
-  ${of.length?`<div class="sec"><div class="sech"><h3>${t('offers')}</h3><button data-go="offers">${t('seeall')} · ${num(offers().length)}</button></div><div class="hscroll">${of.map(mini).join('')}</div></div>`:''}
+  ${ft.length?`<div class="sec">${head('spark',t('featured'),'sl',nSL)}<div class="hscroll">${ft.map(mini).join('')}</div></div>`:''}
+  ${of.length?`<div class="sec">${head('pct',t('offers'),'offers',offers().length)}<div class="hscroll">${of.map(mini).join('')}</div></div>`:''}
   <div class="foot">${BUILT?t('updated',BUILT):''}</div>`;
 }
 let RSEQ=0;
