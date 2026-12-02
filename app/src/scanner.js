@@ -31,7 +31,7 @@ export function onScan(val){
   if(!scanning)return;scanning=false;
   navigator.vibrate&&navigator.vibrate(70);
   history.back();
-  setTimeout(async()=>{$('#q').value=val;HLT=[];$('#clear').classList.add('show');setChip('all');lastQ='';openOnSingle=true;await render();
+  setTimeout(async()=>{$('#q').value=val;HLT=[];$('#clear').classList.add('show');document.body.classList.add('q');setChip('all');lastQ='';openOnSingle=true;await render();
     if(!lastRes.length)toast(t('t_nf'));},60);
 }
 export function closeScanner(){
