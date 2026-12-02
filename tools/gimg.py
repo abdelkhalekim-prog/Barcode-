@@ -25,9 +25,14 @@ def priced(x):
     try: return float(x[3] or 0) > 0
     except ValueError: return False
 
+express = set()
+for line in open(onl, encoding='utf-8'):
+    r = json.loads(line)
+    if r.get('g', '').lower() == 'express': express.add(r['s'])
 todo = [x for x in d['items'] if x[0] not in has and x[0] not in cache and (x[1] or x[2])]
-# best sellers first, then items with a price, then the rest
-todo.sort(key=lambda x: (-(pm.get(x[0]) or 0), 0 if priced(x) else 1))
+# Express items first (the user's priority), then best sellers, then items with a price, then the rest
+todo.sort(key=lambda x: (0 if x[0] in express else 1, -(pm.get(x[0]) or 0), 0 if priced(x) else 1))
+print('express without photo', sum(1 for x in todo if x[0] in express), flush=True)
 print('no photo', len(todo), 'searching up to', cap, flush=True)
 
 def search(q):
