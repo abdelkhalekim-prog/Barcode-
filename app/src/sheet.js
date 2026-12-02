@@ -1,5 +1,5 @@
 import {$,LS,F} from './state.js';
-import {esc,fmt,imgUrl,pct,priceInfo,render,badges} from './render.js';
+import {esc,fmt,imgUrl,pct,priceInfo,render,badges,slSeal} from './render.js';
 import {copy,pushRecent} from './interactions.js';
 import {closeScanner} from './scanner.js';
 import {toast} from './misc.js';
@@ -17,7 +17,7 @@ export function openItem(idx,keepOpen){
   const [nm,alt]=names(it);
   $('#mName').textContent=nm;$('#mEn').textContent=alt;
   const im=it[F.img];
-  $('#mImg').innerHTML=im?`<img alt="" src="${imgUrl(im,400)}" onerror="this.replaceWith(document.querySelector('#tplbox').content.cloneNode(true))">`:'<svg class="i ph"><use href="#i-pill"/></svg>';
+  $('#mImg').innerHTML=(im?`<img alt="" src="${imgUrl(im,400)}" onerror="this.replaceWith(document.querySelector('#tplbox').content.cloneNode(true))">`:'<svg class="i ph"><use href="#i-pill"/></svg>')+(it[F.sl]?slSeal():'');
   $('#mTags').innerHTML=badges(it);
   const cat=CATS[it[F.cat]];const [cDiv,cSub]=(cat||'').split('|');
   $('#mCat').innerHTML=[it[F.brand]?`<b dir="auto">${esc(it[F.brand])}</b>`:'',cDiv?esc(cDiv):'',cSub?`<span dir="ltr">${esc(cSub)}</span>`:''].filter(Boolean).join(' · ');
@@ -34,7 +34,7 @@ export function openItem(idx,keepOpen){
   $('#mActs').innerHTML=
     `<button class="btn line" data-star2="${esc(it[0])}"><svg class="i" style="${isFav?'fill:#e0245e;color:#e0245e':''}"><use href="#i-heart"/></svg>${isFav?t('fav_del'):t('fav_add')}</button>`+
     (im?'':`<a class="btn line" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(it[1]||it[2]||it[0])}"><svg class="i"><use href="#i-search"/></svg>${t('google')}</a>`)+
-    (it[F.type]||im?`<a class="btn soft" target="_blank" rel="noopener" href="${nahdiUrl(it[0])}"><svg class="i"><use href="#i-ext"/></svg>${t('nahdi')}</a>`:'');
+    (it[F.type]||im?`<a class="btn line ico" target="_blank" rel="noopener" href="${nahdiUrl(it[0])}" aria-label="${t('nahdi')}" title="${t('nahdi')}"><svg class="i"><use href="#i-ext"/></svg></a>`:'');
   setMode(bc.mode);
   intel(idx);
   pushRecent(it[0]);
@@ -108,7 +108,7 @@ async function intel(idx){
       const dirAttr=(d[L]?L:O)==='ar'?'rtl':'ltr';
       SECS.forEach(([k,icon],i)=>{if(x[k])h+=`<details class="isec ${k}"${i<2?' open':''}><summary><span class="si"><svg class="i"><use href="#i-${icon}"/></svg></span>${t('s_'+k)}<svg class="i ch"><use href="#i-chev"/></svg></summary><div class="ib" dir="${dirAttr}">${esc(x[k])}</div></details>`;});
       if(x.facts&&x.facts.length)h+=`<details class="isec"><summary><span class="si"><svg class="i"><use href="#i-tag"/></svg></span>${t('s_facts')}<svg class="i ch"><use href="#i-chev"/></svg></summary><div class="facts" dir="${dirAttr}">${x.facts.map(([a,b])=>`<span class="fact"><b>${esc(a)}:</b> ${esc(b)}</span>`).join('')}</div></details>`;
-      h+=`<div class="src">${t('source')}: <a href="${esc(d.src||nahdiUrl(it[0]))}" target="_blank" rel="noopener">${t('nahdi')}</a> · ${t('src_date',esc(d.u||''))}</div>`;
+      if(d.u)h+=`<div class="src">${t('src_date',esc(d.u))}</div>`;
     }
   }
   box.querySelector('.intel').innerHTML=h;

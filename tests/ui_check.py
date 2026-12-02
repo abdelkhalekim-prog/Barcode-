@@ -14,7 +14,8 @@ async def main():
             pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             U = 'http://localhost:8999/'
             await pg.goto(U); await pg.wait_for_selector('#loader', state='detached', timeout=90000)
-            ok('home: banners, categories, Nahdi sections, Smart List, Product Mix', await pg.evaluate("!!document.querySelector('#hero .slide') && document.querySelectorAll('.cat').length>5 && document.querySelectorAll('.sec .hscroll .mini').length>20"))
+            ok('home: categories, Smart List, Product Mix; nothing from the Nahdi homepage', await pg.evaluate("!document.querySelector('#hero') && document.querySelectorAll('.cat').length>5 && document.querySelectorAll('.sec .hscroll .mini').length>20 && !/nahdi|النهدي|تسو/i.test(document.querySelector('#main').textContent)"))
+            ok('Smart List seal on products', await pg.locator('.mini .seal').count() > 5)
             ok('bottom navigation (5 tabs)', await pg.locator('.tab').count() == 5)
             await pg.click('.tab[data-tab="cats"]'); await pg.wait_for_timeout(400)
             ok('categories tab', await pg.locator('.cgrid .cat').count() > 20)
@@ -23,8 +24,6 @@ async def main():
             await pg.go_back(); await pg.wait_for_timeout(300)
             ok('back returns to categories', await pg.locator('.cgrid').count() > 0)
             await pg.click('.tab[data-tab="home"]'); await pg.wait_for_timeout(400)
-            await pg.locator('.sec [data-go^="col:"]').nth(1).click(); await pg.wait_for_timeout(600)
-            ok('Nahdi collection list', await pg.locator('.card[data-idx]').count() > 3)
             await pg.click('.tab[data-tab="more"]'); await pg.wait_for_timeout(400)
             ok('more tab', await pg.locator('.mitem').count() >= 8)
             await pg.click('.tab[data-tab="home"]'); await pg.wait_for_timeout(300)

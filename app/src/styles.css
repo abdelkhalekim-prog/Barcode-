@@ -314,7 +314,7 @@ body.q .chips{display:flex}
 .cimg{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--soft-grad);color:var(--pri);overflow:hidden;box-shadow:var(--shadow)}
 .cimg svg{width:24px;height:24px}
 .cimg.photo{background:#fff;border:1px solid var(--line)}
-.cimg.photo img{width:100%;height:100%;object-fit:cover}
+.cimg.photo img{width:78%;height:78%;object-fit:contain}
 .cimg.g{background:var(--grn-soft);color:var(--grn)}.cimg.v{background:var(--vio-soft);color:var(--vio)}.cimg.a{background:var(--amb-soft);color:var(--amb)}.cimg.r{background:var(--red-soft);color:var(--red)}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
 .cgrid .cat{flex:auto}
@@ -353,3 +353,11 @@ body.q .chips{display:flex}
 .side .ibtn{width:30px;height:28px;border-radius:9px}
 .side .ibtn svg{width:15px;height:15px}
 a.ibtn{color:var(--mut);text-decoration:none}
+
+/* Smart List seal on the product photo */
+.thumb,.mini .im,.pimg{position:relative}
+.seal{position:absolute;bottom:4px;inset-inline-start:4px;display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 5px;border-radius:7px;font:700 9.5px/1.4 var(--num);letter-spacing:.2px;color:#fff;background:linear-gradient(135deg,#6D5BD0,#2455C5);box-shadow:0 2px 6px rgba(36,85,197,.35);white-space:nowrap;pointer-events:none;z-index:1}
+.seal svg{width:10px;height:10px}
+.pimg .seal{bottom:8px;inset-inline-start:8px;font-size:11px;padding:3px 8px 3px 6px}
+.pimg .seal svg{width:12px;height:12px}
+.btn.ico{flex:0 0 auto;width:46px;padding:0;justify-content:center}

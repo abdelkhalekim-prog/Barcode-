@@ -46,7 +46,7 @@ export function card(idx){
   const it=ITEMS[idx],pi=priceInfo(it),on=fav.has(it[0]);
   const [nm]=names(it);
   const d=document.createElement('div');d.className='card';d.dataset.idx=idx;
-  d.innerHTML=`<div class="thumb">${thumbHTML(it[F.img],160)}<button class="fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button></div>
+  d.innerHTML=`<div class="thumb">${thumbHTML(it[F.img],160)}${it[F.sl]?slSeal():''}<button class="fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button></div>
   <div class="info">
     <div class="nm">${hl(nm)}</div>
     <div class="sub">${it[F.brand]?`<span dir="auto">${esc(it[F.brand])}</span> · `:''}<span class="code">${hl(it[0])}</span></div>
@@ -62,9 +62,10 @@ export function card(idx){
   </div>`;
   return d;
 }
+export function slSeal(){return `<span class="seal"><svg class="i"><use href="#i-spark"/></svg>${t('sl_badge')}</span>`;}
 function mini(idx){
   const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it),deal=pi.disc&&pi.on;
-  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}</div><div class="n">${esc(nm)}</div>
+  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}${it[F.sl]?slSeal():''}</div><div class="n">${esc(nm)}</div>
     <div class="p">${deal?`${pi.disc}<s>${pi.on}</s>`:pi.v||'—'}</div></div>`;
 }
 export function hl(s){
@@ -105,14 +106,6 @@ function pmHigh(){
   f.sort((a,b)=>(ITEMS[b][F.pm]||0)-(ITEMS[a][F.pm]||0)||(ITEMS[b][F.type]==='e')-(ITEMS[a][F.type]==='e')||(+ITEMS[b][F.dp]>0)-(+ITEMS[a][F.dp]>0));
   return PMH=f;
 }
-/* ---------- homepage content synced from Nahdi Online (home.json, kept apart from the search data) ---------- */
-export let HOME=null;
-export function setHome(h){HOME=h;}
-const L2=()=>isAr()?'ar':'en';
-const tt=x=>(x&&(x['t_'+L2()]||x.t_ar||x.t_en))||'';
-const img=x=>x&&(x['img_'+L2()]||x.img_ar||x.img_en)||'';
-export function colItems(key){const c=HOME&&HOME.cols&&HOME.cols[key];if(!c)return[];const o=[];for(const s of c){const i=codeIndex.get(s);if(i!=null)o.push(i);}return o;}
-export function colTitle(key){if(!HOME)return'';for(const g of ['sections','hero','promos','cats']){const x=(HOME[g]||[]).find(y=>y.key===key);if(x&&tt(x))return tt(x);}return t('from_nahdi');}
 /* our own categories (from the Smart List classification) */
 const CICON=[[/vitamin|supplement|health|wellness|general health|brain|immun/i,'activity','b'],[/skin|derm|face|sun/i,'drop','v'],[/hair/i,'scissors','a'],[/baby|feeding|diaper|kids|mother/i,'baby','r'],[/oral|tooth|dental/i,'smile','b'],[/sport|fitness|nutrition|protein/i,'dumbbell','g'],[/optical|lens|eye/i,'eye','b'],[/device|medical|wound|mobility|support|elderly/i,'steth','g'],[/fragrance|perfume|gift|lifestyle/i,'gift','a'],[/beauty|makeup|nail|accessor/i,'spark','v'],[/bath|shower|deodor|hygiene|fresh|body/i,'leaf','g']];
 function cicon(name){for(const [re,ic,c] of CICON)if(re.test(name))return [ic,c];return ['box','b'];}
@@ -121,7 +114,7 @@ export function ourCats(){
   if(OURCATS)return OURCATS;
   const m=new Map();
   for(let i=0;i<ITEMS.length;i++){const c=ITEMS[i][F.cat];if(c<0||c==null)continue;const [div,path]=(CATS[c]||'').split('|');const cat=(path||'').split(' › ')[0];if(!cat)continue;
-    const k=div+'|'+cat;let e=m.get(k);if(!e)m.set(k,e={div,cat,n:0,img:-1});e.n++;if(e.img<0&&ITEMS[i][F.img]&&ITEMS[i][F.pm])e.img=i;}
+    const k=div+'|'+cat;let e=m.get(k);if(!e)m.set(k,e={div,cat,n:0,img:-1});e.n++;if(ITEMS[i][F.img]&&(e.img<0||(ITEMS[i][F.pm]||0)>(ITEMS[e.img][F.pm]||0)))e.img=i;}
   return OURCATS=[...m.values()].filter(e=>e.n>=5).sort((a,b)=>b.n-a.n);
 }
 export function ourCatItems(k){const [div,cat]=k.split('|');const o=[];
@@ -129,29 +122,19 @@ export function ourCatItems(k){const [div,cat]=k.split('|');const o=[];
   o.sort((a,b)=>(ITEMS[b][F.pm]||0)-(ITEMS[a][F.pm]||0)||(!!ITEMS[b][F.img])-(!!ITEMS[a][F.img]));return o;}
 const chevIco='<svg class="i"><use href="#i-chev"/></svg>';
 const head=(icon,title,go,n)=>`<div class="sech"><h3>${icon?`<svg class="i"><use href="#i-${icon}"/></svg>`:''}${esc(title)}</h3>${go?`<button data-go="${esc(go)}">${t('seeall')}${n?` · ${num(n)}`:''}${chevIco}</button>`:''}</div>`;
-function catChip(e){const [ic,c]=cicon(e.cat);return `<button class="cat" data-go="ourcat:${esc(e.div+'|'+e.cat)}"><span class="cimg ${c}"><svg class="i"><use href="#i-${ic}"/></svg></span><b>${esc(e.cat)}</b></button>`;}
+function catChip(e){const [ic,c]=cicon(e.cat);const im=e.img>=0?ITEMS[e.img][F.img]:'';return `<button class="cat" data-go="ourcat:${esc(e.div+'|'+e.cat)}">${im?`<span class="cimg photo"><img loading="lazy" decoding="async" alt="" src="${imgUrl(im,160)}" onerror="this.parentNode.className='cimg ${c}';this.outerHTML='<svg class=&quot;i&quot;><use href=&quot;#i-${ic}&quot;/></svg>'"></span>`:`<span class="cimg ${c}"><svg class="i"><use href="#i-${ic}"/></svg></span>`}<b>${esc(e.cat)}</b></button>`;}
 function home(){
   let h='';
-  if(HOME&&HOME.hero&&HOME.hero.length){
-    h+=`<div class="sec carousel" id="hero"><div class="slides">${HOME.hero.map(x=>`<button class="slide" data-go="col:${esc(x.key)}"><img loading="lazy" decoding="async" alt="${esc(tt(x))}" src="${esc(img(x))}"></button>`).join('')}</div>
-      <div class="dots">${HOME.hero.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`;
-  }
-  const nc=HOME&&HOME.cats&&HOME.cats.length?HOME.cats:null;
-  if(nc)h+=`<div class="sec">${head('grid',t('cats_nahdi'),'cats')}<div class="hscroll cats">${nc.map(x=>`<button class="cat" data-go="col:${esc(x.key)}"><span class="cimg photo"><img loading="lazy" decoding="async" alt="" src="${esc(img(x))}"></span><b>${esc(tt(x))}</b></button>`).join('')}</div></div>`;
-  else{const oc=ourCats().slice(0,12);if(oc.length)h+=`<div class="sec">${head('grid',t('cats_title'),'cats')}<div class="hscroll cats">${oc.map(catChip).join('')}</div></div>`;}
-  if(HOME&&HOME.sections)for(const sct of HOME.sections.slice(0,4)){const its=colItems(sct.key);if(its.length<3)continue;
-    h+=`<div class="sec">${head('',tt(sct),'col:'+sct.key,its.length)}<div class="hscroll">${its.slice(0,12).map(mini).join('')}</div></div>`;}
-  if(HOME&&HOME.promos&&HOME.promos.length)h+=`<div class="sec"><div class="promos">${HOME.promos.slice(0,4).map(x=>`<button class="promo" data-go="col:${esc(x.key)}"><img loading="lazy" decoding="async" alt="${esc(tt(x))}" src="${esc(img(x))}"></button>`).join('')}</div></div>`;
+  const oc=ourCats().slice(0,14);if(oc.length)h+=`<div class="sec">${head('grid',t('cats_title'),'cats')}<div class="hscroll cats">${oc.map(catChip).join('')}</div></div>`;
   const ft=featured().slice(0,12);if(ft.length)h+=`<div class="sec">${head('spark',t('sl_sel'),'sl',nSL)}<div class="hscroll">${ft.map(mini).join('')}</div></div>`;
   const pm=pmHigh().slice(0,12);if(pm.length)h+=`<div class="sec">${head('link',t('pm_hi'),'pm',nPM)}<div class="hscroll">${pm.map(mini).join('')}</div></div>`;
   const rec=recent.map(c=>codeIndex.get(c)).filter(x=>x!=null).slice(0,12);
   if(rec.length)h+=`<div class="sec">${head('clock',t('viewed'),'recent',recent.length)}<div class="hscroll">${rec.map(mini).join('')}</div></div>`;
-  h+=`<div class="foot">${BUILT?t('updated',BUILT):''}${HOME&&HOME.updated?'<br>'+t('home_upd',HOME.updated):''}</div>`;
+  h+=`<div class="foot">${BUILT?t('updated',BUILT):''}</div>`;
   return h;
 }
 function catsView(){
   const oc=ourCats();let h=`<div class="vhead"><h2>${t('cats_title')}</h2></div>`;
-  if(HOME&&HOME.cats&&HOME.cats.length)h+=`<div class="sec">${head('',t('cats_nahdi'))}<div class="cgrid">${HOME.cats.map(x=>`<button class="cat" data-go="col:${esc(x.key)}"><span class="cimg photo"><img loading="lazy" alt="" src="${esc(img(x))}"></span><b>${esc(tt(x))}</b></button>`).join('')}</div></div>`;
   const divs=[...new Set(oc.map(e=>e.div))];
   for(const d of divs)h+=`<div class="sec">${head('',d)}<div class="cgrid">${oc.filter(e=>e.div===d).map(catChip).join('')}</div></div>`;
   return h;
@@ -165,7 +148,7 @@ function moreView(){
   <div class="mgroup"><div class="mlabel">${t('m_settings')}</div>
     <button class="mitem" id="mLang"><span class="mi b"><svg class="i"><use href="#i-globe"/></svg></span><b>${t('m_lang')}</b><span>${isAr()?'العربية':'English'}</span>${chevIco}</button>
     <button class="mitem" id="mTheme"><span class="mi v"><svg class="i"><use href="#i-moon"/></svg></span><b>${t('m_theme')}</b><span>${document.documentElement.dataset.theme==='dark'?'✓':''}</span>${chevIco}</button></div>
-  <div class="mgroup"><div class="mlabel">${t('m_info')}</div><div class="minfo"><b>ITEM FINDER</b> · ${t('tagline')}<br>${num(ITEMS.length)} · ${BUILT?t('updated',BUILT):''}${HOME&&HOME.updated?'<br>'+t('home_upd',HOME.updated):''}</div></div>`;
+  <div class="mgroup"><div class="mlabel">${t('m_info')}</div><div class="minfo"><b>ITEM FINDER</b> · ${t('tagline')}<br>${num(ITEMS.length)} · ${BUILT?t('updated',BUILT):''}</div></div>`;
 }
 export function vhead(title,sub){return `<div class="vhead"><button class="back" data-back aria-label="back"><svg class="i"><use href="#i-back"/></svg></button><div><h2>${esc(title)}</h2>${sub?`<small>${sub}</small>`:''}</div></div>`;}
 let RSEQ=0;
@@ -187,10 +170,7 @@ export async function render(){
   if(filter==='cats'){main.innerHTML=catsView();return;}
   if(filter==='more'){main.innerHTML=moreView();return;}
   let list,title='';
-  if(filter.startsWith('col:')){const k=filter.slice(4);list=colItems(k);title=colTitle(k);
-    main.innerHTML=vhead(title,`${t('from_nahdi')} · ${t('items_in',num(list.length))}`);
-    if(!list.length){main.insertAdjacentHTML('beforeend',`<div class="empty"><svg class="i"><use href="#i-box"/></svg><p>${t('not_in_db')}</p><a class="btn" target="_blank" rel="noopener" href="https://www.nahdionline.com/${isAr()?'ar':'en'}-sa/${esc(k)}"><svg class="i"><use href="#i-ext"/></svg>${t('nahdi')}</a></div>`);return;}}
-  else if(filter.startsWith('ourcat:')){const k=filter.slice(7);list=ourCatItems(k);main.innerHTML=vhead(k.split('|')[1],t('items_in',num(list.length)));}
+  if(filter.startsWith('ourcat:')){const k=filter.slice(7);list=ourCatItems(k);main.innerHTML=vhead(k.split('|')[1],t('items_in',num(list.length)));}
   else if(filter==='fav'){list=[...fav].map(c=>codeIndex.get(c)).filter(x=>x!=null);
     if(!list.length){main.innerHTML=empty('heart',t('e_fav'),'');return;}}
   else if(filter==='recent'){list=recent.map(c=>codeIndex.get(c)).filter(x=>x!=null);
@@ -205,21 +185,19 @@ export async function render(){
   }else if(!q&&(filter==='express'||filter==='global')){
     const ty=filter==='express'?'e':'g';list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][F.type]===ty)list.push(i);
     list.sort((a,b)=>(ITEMS[b][F.pm]||0)-(ITEMS[a][F.pm]||0)||(!!ITEMS[b][F.img])-(!!ITEMS[a][F.img]));
-  }else if(!q){main.innerHTML=home();startCarousel();return;}else{
+  }else if(!q){main.innerHTML=home();return;}else{
     list=applyType(lastRes);
     if(!list.length){
-      const isNum=/^\d{6,}$/.test(q);
       main.innerHTML=`<div class="empty"><div class="ic"><svg class="i"><use href="#i-inbox"/></svg></div>
         <h3>${lastRes.length?t('nf_type'):t('nf')}</h3><p>${esc(q)}</p>
         ${lastRes.length?`<button class="btn soft" id="toAll">${t('showall')}</button>`:`<div class="rowbtns">
-        <button class="btn" id="recMiss">${t('record')}</button>
-        ${isNum?`<a class="btn line" target="_blank" rel="noopener" href="https://www.nahdionline.com/${isAr()?'ar':'en'}-sa/x/pdp/${encodeURIComponent(q)}"><svg class="i"><use href="#i-ext"/></svg>${t('nahdi')}</a>`:''}</div>`}</div>`;
+        <button class="btn" id="recMiss">${t('record')}</button></div>`}</div>`;
       const r=$('#recMiss');if(r)r.onclick=()=>{addMissing(q);toast(t('t_recorded'));};
       const a=$('#toAll');if(a)a.onclick=()=>setFilter('all');
       return;
     }
   }
-  if(!filter.startsWith('col:')&&!filter.startsWith('ourcat:')){
+  if(!filter.startsWith('ourcat:')){
     const ttl={fav:t('f_fav'),recent:t('f_recent'),offers:t('f_offers'),sl:'Smart List',pm:'Product Mix',express:t('f_express'),global:t('f_global')}[filter];
     if(ttl&&!q)main.insertAdjacentHTML('beforeend',vhead(ttl,t('items_in',num(list.length))));
     else main.insertAdjacentHTML('beforeend',`<div class="count"><span>${t('results',`<b>${num(list.length)}</b>`)}</span></div>`);}
@@ -231,10 +209,4 @@ export async function render(){
   more();
   if(list.length===1&&/^\d{6,}$/.test(q)&&openOnSingle){openOnSingle=false;openItem(list[0]);}
 }
-let CT=null;
-function startCarousel(){clearInterval(CT);const c=document.querySelector('#hero .slides');if(!c)return;const dots=[...document.querySelectorAll('#hero .dots i')];let i=0,touch=0;
-  const go=n=>{i=(n+dots.length)%dots.length;const w=c.clientWidth;c.scrollTo({left:(isAr()?-1:1)*i*w,behavior:'smooth'});};
-  c.addEventListener('scroll',()=>{const k=Math.round(Math.abs(c.scrollLeft)/c.clientWidth);dots.forEach((d,j)=>d.classList.toggle('on',j===k));i=k;},{passive:true});
-  c.addEventListener('touchstart',()=>{touch=Date.now();},{passive:true});
-  CT=setInterval(()=>{if(!document.body.contains(c))return clearInterval(CT);if(Date.now()-touch>6000)go(i+1);},5000);}
 export const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);e.target.click();}},{rootMargin:'400px'});
