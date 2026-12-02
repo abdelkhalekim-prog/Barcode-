@@ -28,9 +28,11 @@ items = []
 stats = dict(img=0, e=0, g=0, filled=0, vat=0, novat=0)
 for it in d['items']:
     code, en, ar, price = it[:4]
-    im = img.get(code, '')
-    if im.startswith(PRE): im = im[len(PRE):]
     r = on.get(code, {})
+    # the product's main photo from its page comes first; the sitemap image is only a fallback
+    # (the sitemap often lists ingredients / back-of-pack shots first)
+    im = r.get('i') or img.get(code, '')
+    if im.startswith(PRE): im = im[len(PRE):]
     t = {'express': 'e', 'global': 'g'}.get(r.get('g', '').lower(), '')
     op = num(r.get('p')) if 'p' in r else ''
     dp = num(r.get('d')) if 'd' in r else ''

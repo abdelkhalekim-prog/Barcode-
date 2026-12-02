@@ -52,6 +52,11 @@ def fetch(sku):
                     lo, hi = float(m.group(1)), float(m.group(2))
                     rec['p'] = hi
                     if lo < hi: rec['d'] = lo
+            # main product photo (front of the pack) = the page's og:image / base image
+            m = (re.search(r'og:image"[^>]*?content="([^"]+)"', h) or
+                 re.search(r'content="([^"]+)"[^>]*?og:image"', h))
+            if m and '/media/catalog/product/' in m.group(1):
+                rec['i'] = m.group(1).split('?')[0]
             m = re.search(r'global_filter_label\\?":\\?"(\w+)', h)
             if m: rec['g'] = m.group(1)
             if 'schema.org/OutOfStock' in h: rec['o'] = 1
