@@ -190,7 +190,7 @@ async def t_typing(p):
                 await pg.fill('#q', '')
                 await pg.type('#q', final, delay=35)  # one letter every 35 ms
                 await pg.wait_for_timeout(2500)
-                res[final] = await pg.evaluate("()=>[(document.querySelector('.count')||{}).innerText||'',[...document.querySelectorAll('.card[data-idx]')].slice(0,15).map(c=>c.querySelector('.code').innerText)]")
+                res[final] = await pg.evaluate("()=>[(document.querySelector('.count')||{}).innerText||'',[...document.querySelectorAll('.card[data-idx]')].slice(0,15).map(c=>c.querySelector('.code').textContent)]")
             # many results: scroll to load more pages while images load
             await pg.fill('#q', 'a'); await pg.wait_for_timeout(1500)
             for _ in range(8):
@@ -358,13 +358,13 @@ async def t_compat(p):
                 got = []
                 for q in QUERIES:
                     await pg.fill('#q', q); await pg.wait_for_timeout(1500)
-                    got.append(await pg.evaluate("[...document.querySelectorAll('.card[data-idx] .code')].slice(0,20).map(x=>x.innerText).join(',')"))
+                    got.append(await pg.evaluate("[...document.querySelectorAll('.card[data-idx] .code')].slice(0,20).map(x=>x.textContent).join(',')"))
                 # same queries on the live version in the same browser
                 pg0 = await ctx.new_page(); await pg0.goto(url0); await ready(pg0, 180000)
                 exp = []
                 for q in QUERIES:
                     await pg0.fill('#q', q); await pg0.wait_for_timeout(1500)
-                    exp.append(await pg0.evaluate("[...document.querySelectorAll('.card[data-idx] .code')].slice(0,20).map(x=>x.innerText).join(',')"))
+                    exp.append(await pg0.evaluate("[...document.querySelectorAll('.card[data-idx] .code')].slice(0,20).map(x=>x.textContent).join(',')"))
                 res['same_results_as_live'] = got == exp
                 await pg.fill('#q', 'panadol'); await pg.wait_for_timeout(500); await pg.click('.card[data-idx]'); await pg.wait_for_timeout(500)
                 res['qr'] = await pg.evaluate("document.querySelector('#bcView svg')!==null")
