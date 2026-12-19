@@ -54,7 +54,10 @@ jobs:
         working-directory: tools
         run: |
           python build_data.py ../master.pack img.json online.jsonl ../data.pack smartlist.json productmix.json gimg.json
-          sed -i -E "s/const CACHE='asnaf-v7[^']*';/const CACHE='asnaf-v7-$(date +%Y%m%d)';/" ../sw.js
+          # new cache name for the Service Worker, so installed copies download the new data.pack
+          # (keeps whatever prefix sw.js uses now, e.g. finder-v2, and only changes the date part)
+          sed -i -E "s/const CACHE='([A-Za-z0-9]+(-v[0-9]+)?)-[^']*';/const CACHE='\1-$(date +%Y%m%d%H%M)';/" ../sw.js
+          grep -q "const CACHE='[^']*-$(date +%Y%m%d)" ../sw.js || echo "::warning::sw.js cache name was not updated"
 
       - name: حفظ ونشر
         run: |
