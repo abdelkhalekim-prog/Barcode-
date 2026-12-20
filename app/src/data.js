@@ -28,7 +28,7 @@ export async function load(){
       if(m.t==='stored'){Object.assign(PERF,m.T,{stored:true});return;}
       if(m.t==='ready'){const d=m.main;
         ITEMS=d.items;IMGBASE=d.imgBase;BUILT=d.built;CATS=d.cats;HAYLEN=d.hayLen;BCSTR=d.itemBcStr;BCOFF=d.bcOff;
-        ({nSL,nPM,nExp,nGlob}=d.counts);
+        ({nSL,nPM,nExp,nGlob}=d.counts);nST=d.counts.nST||0;
         codeIndex=new Map();for(let i=0;i<ITEMS.length;i++)codeIndex.set(ITEMS[i][0],i);
         Object.assign(PERF,m.T,{ver:m.ver,page:Math.round(performance.now())});globalThis.PERF=PERF;
         fill.style.width='100%';

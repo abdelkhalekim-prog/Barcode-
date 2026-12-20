@@ -12,11 +12,11 @@ export const skel=s=>s.replace(/[اويىءه]/g,'');
 export function build(b){
   const items=b.items,n=items.length;
   const hay=new Array(n),hayLen=new Uint16Array(n),pm=new Uint8Array(n);
-  let nSL=0,nPM=0,nExp=0,nGlob=0;
+  let nSL=0,nPM=0,nExp=0,nGlob=0,nST=0;
   for(let i=0;i<n;i++){const it=items[i];
     hay[i]=' '+norm(it[2])+' '+(it[1]!==it[2]?norm(it[1])+' ':'')+(it[9]?norm(it[9])+' ':'')+it[0]+' ';
     hayLen[i]=Math.min(65535,hay[i].length);pm[i]=it[12]||0;
-    if(it[11])nSL++;if(it[12])nPM++;if(it[5]==='e')nExp++;else if(it[5]==='g')nGlob++;}
+    if(it[11])nSL++;if(it[13])nST++;if(it[12])nPM++;if(it[5]==='e')nExp++;else if(it[5]==='g')nGlob++;}
   // barcodes: sorted keys for exact lookup, and each item's own list in the original display order
   const bc=b.bc.slice().sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0);
   const bcKeys=bc.map(p=>p[0]).join('\n'),bcVals=Int32Array.from(bc,p=>p[1]);
@@ -27,7 +27,7 @@ export function build(b){
   const itemBcStr=parts.join('\n');
   const codes=items.map(it=>it[0]).join('\n');
   return {
-    main:{items,cats:b.cats||[],built:b.built||'',imgBase:b.imgBase||'',counts:{nSL,nPM,nExp,nGlob},hayLen,itemBcStr,bcOff},
+    main:{items,cats:b.cats||[],built:b.built||'',imgBase:b.imgBase||'',counts:{nSL,nPM,nExp,nGlob,nST},hayLen,itemBcStr,bcOff},
     idx:{hay,hayLen,pm,words:null,skels:null,wOff:null,post:null,bcKeys,bcVals,codes},
   };
 }

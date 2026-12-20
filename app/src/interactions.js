@@ -6,7 +6,7 @@ import {t,setLang,LANG,applyLang,applyTheme,toggleTheme} from './i18n.js';
 
 /* ---------- interactions ---------- */
 let tmr=null;
-const CHIPF=['all','express','global','sl','pm','offers'];
+const CHIPF=['all','express','global','sl','st','pm','offers'];
 export function onInput(){const v=$('#q').value;$('#clear').classList.toggle('show',!!v);
   HLT=v.trim().split(/\s+/).filter(Boolean);
   if(!CHIPF.includes(filter))setChip('all');

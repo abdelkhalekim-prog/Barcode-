@@ -377,3 +377,4 @@ a.ibtn{color:var(--mut);text-decoration:none}
 .pimg .seal svg.i{width:15px;height:15px}
 .pimg .seal .wm{font-size:10.5px}
 .btn.ico{flex:0 0 auto;width:46px;padding:0;justify-content:center}
+.chip[data-f=sl] svg.i,.chip[data-f=st] svg.i{background:#fff;border-radius:5px;padding:1px;box-sizing:content-box;width:15px;height:15px}

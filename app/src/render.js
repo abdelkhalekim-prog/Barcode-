@@ -94,6 +94,7 @@ export function applyType(list){
   if(filter==='global')return list.filter(i=>ITEMS[i][F.type]==='g');
   if(filter==='pm')return list.filter(i=>ITEMS[i][F.pm]);
   if(filter==='sl')return list.filter(i=>ITEMS[i][F.sl]);
+  if(filter==='st')return list.filter(i=>ITEMS[i][F.st]);
   if(filter==='offers')return list.filter(i=>+ITEMS[i][F.dp]>0);
   return list;
 }
@@ -149,7 +150,7 @@ function moreView(){
   const row=(go,icon,cls,label,n)=>`<button class="mitem" data-go="${go}"><span class="mi ${cls}"><svg class="i"><use href="#i-${icon}"/></svg></span><b>${label}</b>${n!=null?`<span>${num(n)}</span>`:''}${chevIco}</button>`;
   return `<div class="vhead"><h2>${t('more_title')}</h2></div>
   <div class="mgroup"><div class="mlabel">${t('m_lists')}</div>
-    ${row('offers','pct','g',t('f_offers'),offers().length)}${row('sl','sl','w','Smart List',nSL)}${row('pm','link','g','Product Mix',nPM)}
+    ${row('offers','pct','g',t('f_offers'),offers().length)}${row('sl','sl','w','Smart List',nSL)}${row('st','st','w','Strategic List',nST)}${row('pm','link','g','Product Mix',nPM)}
     ${row('express','bolt','a',t('f_express'),nExp)}${row('global','globe','b',t('f_global'),nGlob)}${row('missing','inbox','r',t('f_missing'),missing.length)}</div>
   <div class="mgroup"><div class="mlabel">${t('m_settings')}</div>
     <button class="mitem" id="mLang"><span class="mi b"><svg class="i"><use href="#i-globe"/></svg></span><b>${t('m_lang')}</b><span>${isAr()?'العربية':'English'}</span>${chevIco}</button>
@@ -188,6 +189,9 @@ export async function render(){
   }else if(!q&&filter==='sl'){
     list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][F.sl])list.push(i);
     list.sort((a,b)=>(ITEMS[b][12]||0)-(ITEMS[a][12]||0)||HAYLEN[a]-HAYLEN[b]);
+  }else if(!q&&filter==='st'){
+    list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][F.st])list.push(i);
+    list.sort((a,b)=>(ITEMS[b][12]||0)-(ITEMS[a][12]||0)||(!!ITEMS[b][F.img])-(!!ITEMS[a][F.img])||HAYLEN[a]-HAYLEN[b]);
   }else if(!q&&(filter==='express'||filter==='global')){
     const ty=filter==='express'?'e':'g';list=[];for(let i=0;i<ITEMS.length;i++)if(ITEMS[i][F.type]===ty)list.push(i);
     list.sort((a,b)=>(ITEMS[b][F.pm]||0)-(ITEMS[a][F.pm]||0)||(!!ITEMS[b][F.img])-(!!ITEMS[a][F.img]));
@@ -204,7 +208,7 @@ export async function render(){
     }
   }
   if(!filter.startsWith('ourcat:')){
-    const ttl={fav:t('f_fav'),recent:t('f_recent'),offers:t('f_offers'),sl:'Smart List',pm:'Product Mix',express:t('f_express'),global:t('f_global')}[filter];
+    const ttl={fav:t('f_fav'),recent:t('f_recent'),offers:t('f_offers'),sl:'Smart List',st:'Strategic List',pm:'Product Mix',express:t('f_express'),global:t('f_global')}[filter];
     if(ttl&&!q)main.insertAdjacentHTML('beforeend',vhead(ttl,t('items_in',num(list.length))));
     else main.insertAdjacentHTML('beforeend',`<div class="count"><span>${t('results',`<b>${num(list.length)}</b>`)}</span></div>`);}
   const box=document.createElement('div');box.className='list';main.appendChild(box);
