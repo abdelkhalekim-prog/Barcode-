@@ -26,7 +26,7 @@ const ico=(n,c,title)=>`<i class="${c}" title="${esc(title)}"><svg class="i"><us
 export function indicators(it){
   let h='';
   if(it[F.type]==='e')h+=ico('bolt','e',t('b_express'));else if(it[F.type]==='g')h+=ico('globe','g',t('b_global'));
-  if(it[F.sl])h+=ico('spark','sl',t('b_sl'));
+  if(it[F.sl])h+=ico('sl','sl',t('b_sl'));
   if(it[F.pm])h+=ico('link','pm'+(it[F.pm]===3?' pm3':''),t('b_pm')+(it[F.pm]===3?' · '+t('b_pm3'):''));
   return h?`<span class="ind">${h}</span>`:'';
 }
@@ -34,7 +34,7 @@ export function badges(it){
   let h='';
   if(it[F.type]==='e')h+=`<span class="badge e"><svg class="i"><use href="#i-bolt"/></svg>${t('b_express')}</span>`;
   else if(it[F.type]==='g')h+=`<span class="badge g"><svg class="i"><use href="#i-globe"/></svg>${t('b_global')}</span>`;
-  if(it[F.sl])h+=`<span class="badge sl"><svg class="i"><use href="#i-spark"/></svg>${t('b_sl')}</span>`;
+  if(it[F.sl])h+=`<span class="badge sl"><svg class="i"><use href="#i-sl"/></svg>${t('b_sl')}</span>`;
   if(it[F.pm])h+=`<span class="badge pm"><svg class="i"><use href="#i-link"/></svg>${t('b_pm')}${it[F.pm]===3?' · '+t('b_pm3'):''}</span>`;
   return h;
 }
@@ -62,10 +62,11 @@ export function card(idx){
   </div>`;
   return d;
 }
-export function slSeal(){return `<span class="seal"><svg class="i"><use href="#i-spark"/></svg>${t('sl_badge')}</span>`;}
+/** the Smart List logo, small: icon only on list cards, icon + "smart list" on bigger photos */
+export function slSeal(full){return `<span class="seal${full?' full':''}" role="img" aria-label="Smart List" title="Smart List"><svg class="i"><use href="#i-sl"/></svg>${full?'<span class="wm" dir="ltr"><b>smart</b><b>list</b></span>':''}</span>`;}
 function mini(idx){
   const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it),deal=pi.disc&&pi.on;
-  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}${it[F.sl]?slSeal():''}</div><div class="n">${esc(nm)}</div>
+  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}${it[F.sl]?slSeal(1):''}</div><div class="n">${esc(nm)}</div>
     <div class="p">${deal?`${pi.disc}<s>${pi.on}</s>`:pi.v||'—'}</div></div>`;
 }
 export function hl(s){
@@ -126,7 +127,7 @@ function catChip(e){const [ic,c]=cicon(e.cat);const im=e.img>=0?ITEMS[e.img][F.i
 function home(){
   let h='';
   const oc=ourCats().slice(0,14);if(oc.length)h+=`<div class="sec">${head('grid',t('cats_title'),'cats')}<div class="hscroll cats">${oc.map(catChip).join('')}</div></div>`;
-  const ft=featured().slice(0,12);if(ft.length)h+=`<div class="sec">${head('spark',t('sl_sel'),'sl',nSL)}<div class="hscroll">${ft.map(mini).join('')}</div></div>`;
+  const ft=featured().slice(0,12);if(ft.length)h+=`<div class="sec">${head('sl',t('sl_sel'),'sl',nSL)}<div class="hscroll">${ft.map(mini).join('')}</div></div>`;
   const pm=pmHigh().slice(0,12);if(pm.length)h+=`<div class="sec">${head('link',t('pm_hi'),'pm',nPM)}<div class="hscroll">${pm.map(mini).join('')}</div></div>`;
   const rec=recent.map(c=>codeIndex.get(c)).filter(x=>x!=null).slice(0,12);
   if(rec.length)h+=`<div class="sec">${head('clock',t('viewed'),'recent',recent.length)}<div class="hscroll">${rec.map(mini).join('')}</div></div>`;
@@ -143,7 +144,7 @@ function moreView(){
   const row=(go,icon,cls,label,n)=>`<button class="mitem" data-go="${go}"><span class="mi ${cls}"><svg class="i"><use href="#i-${icon}"/></svg></span><b>${label}</b>${n!=null?`<span>${num(n)}</span>`:''}${chevIco}</button>`;
   return `<div class="vhead"><h2>${t('more_title')}</h2></div>
   <div class="mgroup"><div class="mlabel">${t('m_lists')}</div>
-    ${row('offers','pct','g',t('f_offers'),offers().length)}${row('sl','spark','v','Smart List',nSL)}${row('pm','link','g','Product Mix',nPM)}
+    ${row('offers','pct','g',t('f_offers'),offers().length)}${row('sl','sl','w','Smart List',nSL)}${row('pm','link','g','Product Mix',nPM)}
     ${row('express','bolt','a',t('f_express'),nExp)}${row('global','globe','b',t('f_global'),nGlob)}${row('missing','inbox','r',t('f_missing'),missing.length)}</div>
   <div class="mgroup"><div class="mlabel">${t('m_settings')}</div>
     <button class="mitem" id="mLang"><span class="mi b"><svg class="i"><use href="#i-globe"/></svg></span><b>${t('m_lang')}</b><span>${isAr()?'العربية':'English'}</span>${chevIco}</button>

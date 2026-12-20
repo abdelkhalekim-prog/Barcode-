@@ -148,7 +148,8 @@ main{flex:1;padding:2px 16px calc(96px + env(safe-area-inset-bottom))}
 .ind i svg{width:12px;height:12px}
 .ind i.e{color:var(--amb);background:var(--amb-soft)}
 .ind i.g{color:var(--pri);background:var(--pri-soft)}
-.ind i.sl{color:var(--vio);background:var(--vio-soft)}
+.ind i.sl{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.ind i.sl svg{width:13px;height:13px}
 .ind i.pm{color:var(--grn);background:var(--grn-soft)}
 .ind i.pm3{box-shadow:inset 0 0 0 1px var(--grn)}
 .side{display:flex;flex-direction:column;align-items:center;gap:6px;align-self:stretch;justify-content:space-between}
@@ -339,7 +340,7 @@ body.q .chips{display:flex}
 [dir=rtl] .mitem>svg{transform:scaleX(-1)}
 .mi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2455C5,#4E86F5)}
 .mi svg{width:16px;height:16px}
-.mi.g{background:linear-gradient(135deg,#0F8F66,#22C08B)}.mi.v{background:linear-gradient(135deg,#6D5BD0,#9B8CF2)}.mi.a{background:linear-gradient(135deg,#C27A0E,#EFAE45)}.mi.r{background:linear-gradient(135deg,#D9466F,#F07A9A)}
+.mi.g{background:linear-gradient(135deg,#0F8F66,#22C08B)}.mi.w{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.mi.w svg{width:18px;height:18px}.mi.v{background:linear-gradient(135deg,#6D5BD0,#9B8CF2)}.mi.a{background:linear-gradient(135deg,#C27A0E,#EFAE45)}.mi.r{background:linear-gradient(135deg,#D9466F,#F07A9A)}
 .minfo{padding:4px 14px 14px;font-size:12.5px;color:var(--mut);line-height:1.7}
 .minfo b{color:var(--ink);letter-spacing:1px;font-family:var(--num)}
 /* card: favourite on the photo, three small actions */
@@ -356,8 +357,12 @@ a.ibtn{color:var(--mut);text-decoration:none}
 
 /* Smart List seal on the product photo */
 .thumb,.mini .im,.pimg{position:relative}
-.seal{position:absolute;bottom:4px;inset-inline-start:4px;display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 5px;border-radius:7px;font:700 9.5px/1.4 var(--num);letter-spacing:.2px;color:#fff;background:linear-gradient(135deg,#6D5BD0,#2455C5);box-shadow:0 2px 6px rgba(36,85,197,.35);white-space:nowrap;pointer-events:none;z-index:1}
-.seal svg{width:10px;height:10px}
-.pimg .seal{bottom:8px;inset-inline-start:8px;font-size:11px;padding:3px 8px 3px 6px}
-.pimg .seal svg{width:12px;height:12px}
+.seal{position:absolute;bottom:3px;inset-inline-start:3px;display:inline-flex;align-items:center;gap:3px;height:20px;min-width:20px;padding:0 3px;border-radius:6px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.18);pointer-events:none;z-index:1;justify-content:center}
+.seal svg.i{width:14px;height:14px}
+.seal .wm{display:inline-flex;gap:2px;font:600 9.5px/1 'Montserrat',system-ui,sans-serif;letter-spacing:-.1px;padding-inline-end:2px}
+.seal .wm b{font-weight:600;color:#8C8C8C}.seal .wm b+b{font-weight:800;color:#111}
+.seal.full{direction:ltr}
+.pimg .seal{bottom:6px;inset-inline-start:6px;height:22px;padding:0 5px}
+.pimg .seal svg.i{width:15px;height:15px}
+.pimg .seal .wm{font-size:10.5px}
 .btn.ico{flex:0 0 auto;width:46px;padding:0;justify-content:center}

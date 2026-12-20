@@ -53,8 +53,10 @@ for it in d['items']:
         elif abs(q - 1) < 0.006: v = 0
     brand, ci, isl = '', -1, 0
     if code in sl:
-        b, div, cat, sub = sl[code]
-        brand, isl = b, 1
+        b, div, cat, sub = sl[code][:4]
+        # a 5th value 0 = no longer in the Smart List (classification kept for brand and category)
+        brand, isl = b, (0 if len(sl[code]) > 4 and not sl[code][4] else 1)
+        if isl: stats['sl'] = stats.get('sl', 0) + 1
         lab = DIV.get(div, div.title()) + '|' + ' › '.join(x.title() for x in (cat, sub) if x)
         if lab not in catix: catix[lab] = len(cats); cats.append(lab)
         ci = catix[lab]
