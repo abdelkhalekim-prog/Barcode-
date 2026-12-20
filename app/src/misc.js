@@ -17,4 +17,13 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
     w.addEventListener('statechange',()=>{if(w.state==='redundant')swDone('failed');});
   }).catch(()=>swDone('failed'));
   navigator.serviceWorker.addEventListener('controllerchange',()=>swDone('claimed'));
-  let reloaded=!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&!$('#modal').classList.contains('show')){reloaded=true;toast(t('t_updated'));}});}
+  // a new version took over: load it right away (after the item sheet closes, if one is open),
+  // so colleagues never keep running the old page and old data
+  let reloaded=!navigator.serviceWorker.controller,pending=false;
+  const reload=()=>{if(reloaded)return;if($('#modal').classList.contains('show')){pending=true;return;}reloaded=true;location.reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',reload);
+  setInterval(()=>{if(pending&&!$('#modal').classList.contains('show'))reload();},1000);
+  // an installed app can stay open for days: look for a new version each time it comes back to the screen
+  let lastCheck=Date.now();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastCheck>60000){lastCheck=Date.now();
+    navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});}});}
