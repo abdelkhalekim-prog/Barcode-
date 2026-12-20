@@ -11,6 +11,9 @@ pmf = sys.argv[6] if len(sys.argv) > 6 else ''
 pm = json.load(open(pmf)) if pmf else {}
 gf = sys.argv[7] if len(sys.argv) > 7 else ''
 gimg = json.load(open(gf, encoding='utf-8')) if gf else {}
+stf = sys.argv[8] if len(sys.argv) > 8 else ''
+# Strategic List (Opterus): codes only; shown as a small Strategic List mark
+st = set(json.load(open(stf))) if stf else set()
 
 def tier(x):
     # productmix.json holds only the level (3 = top, 2, 1); the monthly multiplier is never stored
@@ -66,7 +69,9 @@ for it in d['items']:
     elif v == 0: stats['novat'] += 1
     tr = tier(pm.get(code))
     if tr: stats['pm%d' % tr] = stats.get('pm%d' % tr, 0) + 1
-    items.append([code, en, ar, price if has else '', im, t, op, dp, v, brand, ci, isl, tr])
+    row = [code, en, ar, price if has else '', im, t, op, dp, v, brand, ci, isl, tr]
+    if code in st: row.append(1); stats['st'] = stats.get('st', 0) + 1
+    items.append(row)
 pack = {'v': 2, 'built': __import__('datetime').date.today().isoformat(), 'imgBase': PRE,
         'items': items, 'bc': d['bc'], 'cats': cats}
 with gzip.open(out, 'wt', encoding='utf-8', compresslevel=9) as f:

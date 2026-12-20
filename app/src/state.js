@@ -8,6 +8,6 @@ Object.assign(globalThis,{fav:new Set(LS.get('fav',[])),recent:LS.get('recent',[
 Object.assign(globalThis,{filter:'all',lastQ:'',lastRes:[],shown:0,HLT:[],openOnSingle:false});
 export const PAGE=40;
 // item fields
-export const F={code:0,en:1,ar:2,price:3,img:4,type:5,op:6,dp:7,vat:8,brand:9,cat:10,sl:11,pm:12};
+export const F={code:0,en:1,ar:2,price:3,img:4,type:5,op:6,dp:7,vat:8,brand:9,cat:10,sl:11,pm:12,st:13};
 Object.assign(globalThis,{CATS:[],nSL:0,nPM:0});
 export const VAT=1.15;

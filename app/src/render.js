@@ -26,6 +26,7 @@ const ico=(n,c,title)=>`<i class="${c}" title="${esc(title)}"><svg class="i"><us
 export function indicators(it){
   let h='';
   if(it[F.type]==='e')h+=ico('bolt','e',t('b_express'));else if(it[F.type]==='g')h+=ico('globe','g',t('b_global'));
+  if(it[F.st])h+=ico('st','st',t('b_st'));
   if(it[F.sl])h+=ico('sl','sl',t('b_sl'));
   if(it[F.pm])h+=ico('link','pm'+(it[F.pm]===3?' pm3':''),t('b_pm')+(it[F.pm]===3?' · '+t('b_pm3'):''));
   return h?`<span class="ind">${h}</span>`:'';
@@ -34,6 +35,7 @@ export function badges(it){
   let h='';
   if(it[F.type]==='e')h+=`<span class="badge e"><svg class="i"><use href="#i-bolt"/></svg>${t('b_express')}</span>`;
   else if(it[F.type]==='g')h+=`<span class="badge g"><svg class="i"><use href="#i-globe"/></svg>${t('b_global')}</span>`;
+  if(it[F.st])h+=`<span class="badge st"><svg class="i"><use href="#i-st"/></svg>${t('b_st')}</span>`;
   if(it[F.sl])h+=`<span class="badge sl"><svg class="i"><use href="#i-sl"/></svg>${t('b_sl')}</span>`;
   if(it[F.pm])h+=`<span class="badge pm"><svg class="i"><use href="#i-link"/></svg>${t('b_pm')}${it[F.pm]===3?' · '+t('b_pm3'):''}</span>`;
   return h;
@@ -46,7 +48,7 @@ export function card(idx){
   const it=ITEMS[idx],pi=priceInfo(it),on=fav.has(it[0]);
   const [nm]=names(it);
   const d=document.createElement('div');d.className='card';d.dataset.idx=idx;
-  d.innerHTML=`<div class="thumb">${thumbHTML(it[F.img],160)}${it[F.sl]?slSeal():''}<button class="fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button></div>
+  d.innerHTML=`<div class="thumb">${thumbHTML(it[F.img],160)}${seals(it)}<button class="fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button></div>
   <div class="info">
     <div class="nm">${hl(nm)}</div>
     <div class="sub">${it[F.brand]?`<span dir="auto">${esc(it[F.brand])}</span> · `:''}<span class="code">${hl(it[0])}</span></div>
@@ -64,9 +66,12 @@ export function card(idx){
 }
 /** the Smart List logo, small: icon only on list cards, icon + "smart list" on bigger photos */
 export function slSeal(full){return `<span class="seal${full?' full':''}" role="img" aria-label="Smart List" title="Smart List"><svg class="i"><use href="#i-sl"/></svg>${full?'<span class="wm" dir="ltr"><b>smart</b><b>list</b></span>':''}</span>`;}
+/** the Strategic List mark, small: arrows only on list cards, arrows + STRATEGIC / LIST on bigger photos */
+export function stSeal(full){return `<span class="seal st${full?' full':''}" role="img" aria-label="Strategic List" title="Strategic List"><svg class="i"><use href="#i-st"/></svg>${full?'<span class="wm2" dir="ltr"><b>STRATEGIC</b><b>LIST</b></span>':''}</span>`;}
+export function seals(it,full){return (it[F.sl]?slSeal(full):'')+(it[F.st]?stSeal(full):'');}
 function mini(idx){
   const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it),deal=pi.disc&&pi.on;
-  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}${it[F.sl]?slSeal(1):''}</div><div class="n">${esc(nm)}</div>
+  return `<div class="mini" data-idx="${idx}">${deal?`<span class="tagx" dir="ltr">−${pct(pi)}%</span>`:''}<div class="im">${thumbHTML(it[F.img],160)}${seals(it,1)}</div><div class="n">${esc(nm)}</div>
     <div class="p">${deal?`${pi.disc}<s>${pi.on}</s>`:pi.v||'—'}</div></div>`;
 }
 export function hl(s){
