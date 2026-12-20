@@ -48,7 +48,8 @@ export function card(idx){
   const it=ITEMS[idx],pi=priceInfo(it),on=fav.has(it[0]);
   const [nm]=names(it);
   const d=document.createElement('div');d.className='card';d.dataset.idx=idx;
-  d.innerHTML=`<div class="thumb">${thumbHTML(it[F.img],160)}${seals(it)}<button class="fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button></div>
+  const pf=pmFactors(it);if(pf)d.classList.add('haspmf');
+  d.innerHTML=`<div class="tcol"><div class="thumb">${thumbHTML(it[F.img],160)}${seals(it)}<button class="fav${on?' on':''}" data-star="${it[0]}" aria-label="${esc(t('fav_add'))}"><svg class="i"><use href="#i-heart"/></svg></button></div>${pf}</div>
   <div class="info">
     <div class="nm">${hl(nm)}</div>
     <div class="sub">${it[F.brand]?`<span dir="auto">${esc(it[F.brand])}</span> · `:''}<span class="code">${hl(it[0])}</span></div>
@@ -68,6 +69,11 @@ export function card(idx){
 export function slSeal(full){return `<span class="seal${full?' full':''}" role="img" aria-label="Smart List" title="Smart List"><svg class="i"><use href="#i-sl"/></svg>${full?'<span class="wm" dir="ltr"><b>smart</b><b>list</b></span>':''}</span>`;}
 /** the Strategic List mark, small: arrows only on list cards, arrows + STRATEGIC / LIST on bigger photos */
 export function stSeal(full){return `<span class="seal st${full?' full':''}" role="img" aria-label="Strategic List" title="Strategic List"><svg class="i"><use href="#i-st"/></svg>${full?'<span class="wm2" dir="ltr"><b>STRATEGIC</b><b>LIST</b></span>':''}</span>`;}
+/** Product Mix multiply factors: branch (Brick and Mortar) and Home Delivery, icon over the number */
+const pmn=x=>x===0.5?'½':esc(String(x));
+export function pmFactors(it){const f=it[F.pmf];if(!f)return'';
+  const cell=(cls,ico,v,ttl)=>v==null?'':`<span class="c ${cls}" title="${esc(ttl)} ×${esc(String(v))}"><svg class="i"><use href="#i-${ico}"/></svg><span class="n" dir="ltr"><small>×</small>${pmn(v)}</span></span>`;
+  return `<div class="pmf">${cell('bm','store',f[0],t('pm_bm'))}${cell('hd','car',f[1],t('pm_hd'))}</div>`;}
 export function seals(it,full){return (it[F.sl]?slSeal(full):'')+(it[F.st]?stSeal(full):'');}
 function mini(idx){
   const it=ITEMS[idx],pi=priceInfo(it),[nm]=names(it),deal=pi.disc&&pi.on;

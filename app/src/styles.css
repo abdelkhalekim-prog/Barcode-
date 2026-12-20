@@ -378,3 +378,21 @@ a.ibtn{color:var(--mut);text-decoration:none}
 .pimg .seal .wm{font-size:10.5px}
 .btn.ico{flex:0 0 auto;width:46px;padding:0;justify-content:center}
 .chip[data-f=sl] svg.i,.chip[data-f=st] svg.i{background:#fff;border-radius:5px;padding:1px;box-sizing:content-box;width:15px;height:15px}
+
+/* Product Mix multiply factors under the photo: branch (green) and home delivery (blue) */
+.tcol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+.card.haspmf{align-items:flex-start}
+.pmf{display:flex;gap:4px;width:74px}
+.pmf .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 5px;border-radius:9px;background:#EAF7F1;color:#0E8A62;border:1px solid #CBEBDD}
+.pmf .c.hd{background:#EEF3FE;color:#2455C5;border-color:#D3E0FB}
+.pmf svg.i{width:15px;height:15px;stroke-width:1.9}
+.pmf .n{font:800 12.5px/1 'Montserrat',system-ui,sans-serif;letter-spacing:-.2px}
+.pmf .n small{font-size:9px;font-weight:700;opacity:.7;margin-inline-end:1px}
+[data-theme=dark] .pmf .c{background:#0F3329;color:#2FD09A;border-color:#1B4A3B}
+[data-theme=dark] .pmf .c.hd{background:#13284A;color:#8CC0FF;border-color:#22406E}
+.pcol{display:flex;flex-direction:column;gap:8px;align-items:center;flex:0 0 104px}
+.pcol .pmf{width:104px;gap:6px}
+.pcol .pmf .c{padding:6px 0 7px}
+.pcol .pmf svg.i{width:18px;height:18px}
+.pcol .pmf .n{font-size:15px}
+.pcol .pmf:empty{display:none}

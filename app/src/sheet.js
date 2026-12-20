@@ -1,5 +1,5 @@
 import {$,LS,F} from './state.js';
-import {esc,fmt,imgUrl,pct,priceInfo,render,badges,seals} from './render.js';
+import {esc,fmt,imgUrl,pct,priceInfo,render,badges,seals,pmFactors} from './render.js';
 import {copy,pushRecent} from './interactions.js';
 import {closeScanner} from './scanner.js';
 import {toast} from './misc.js';
@@ -18,6 +18,7 @@ export function openItem(idx,keepOpen){
   $('#mName').textContent=nm;$('#mEn').textContent=alt;
   const im=it[F.img];
   $('#mImg').innerHTML=(im?`<img alt="" src="${imgUrl(im,400)}" onerror="this.replaceWith(document.querySelector('#tplbox').content.cloneNode(true))">`:'<svg class="i ph"><use href="#i-pill"/></svg>')+seals(it,1);
+  $('#mPmf').outerHTML=pmFactors(it).replace('class="pmf"','class="pmf" id="mPmf"')||'<div class="pmf" id="mPmf"></div>';
   $('#mTags').innerHTML=badges(it);
   const cat=CATS[it[F.cat]];const [cDiv,cSub]=(cat||'').split('|');
   $('#mCat').innerHTML=[it[F.brand]?`<b dir="auto">${esc(it[F.brand])}</b>`:'',cDiv?esc(cDiv):'',cSub?`<span dir="ltr">${esc(cSub)}</span>`:''].filter(Boolean).join(' · ');

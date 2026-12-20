@@ -7,13 +7,14 @@ Usage: opterus.py master.pack online.jsonl smartlist.json productmix.json SmartL
   so they keep their brand and category in the site.
   New Smart List items get their division from the Opterus department (no category yet).
 - productmix.json: code -> level only (3 = multiplier >= 10, 2 = >= 8, 1 = the rest),
-  from the Brick and Mortar multiplier. The multiplier itself is never stored.
+  from the Brick and Mortar multiplier.
+- pmfactor.json: code -> [Brick and Mortar factor, Home Delivery factor], shown on the cards.
 - master.pack: Smart List / Product Mix items that are not in it are added (name only, no price),
   except items that Nahdi Online sells only as Global (same rule as the Sep 2026 Smart List).
 """
-import sys, json, gzip, openpyxl
+import os, sys, json, gzip, openpyxl
 
-master, onl, slf, pmf, slx, pmx = sys.argv[1:7]
+master, onl, slf, pmfile, slx, pmx = sys.argv[1:7]
 
 DEPT_DIV = {
     'ACUTE MEDICATIONS': 'MEDICINE', 'SELF MEDICATIONS': 'MEDICINE', 'CHRONIC MEDICATIONS': 'MEDICINE', 'SPECIALTY': 'MEDICINE',
@@ -65,6 +66,14 @@ for c, v in old.items():
         sl[c] = v[:4] + [0]; left += 1
 pm = {code(r): tier(r.get('BRICK AND MORTER MULTIPLIER')) for r in PM}
 
+def fnum(x):
+    try: x = float(x)
+    except (TypeError, ValueError): return None
+    return int(x) if x == int(x) else x
+# the multiply factors themselves, shown on each card (the user asked for them, Dec 20 2026):
+# [Brick and Mortar, Guest Created Home Delivery]
+pmf = {code(r): [fnum(r.get('BRICK AND MORTER MULTIPLIER')), fnum(r.get('GUEST CREATED HOME DELIVERY MULTIPLIER'))] for r in PM}
+
 d = json.loads(gzip.open(master).read())
 have = {it[0] for it in d['items']}
 added = skipped = 0
@@ -78,7 +87,8 @@ for r in SL + PM:
     added += 1
 
 json.dump(sl, open(slf, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-json.dump(pm, open(pmf, 'w'), separators=(',', ':'))
+json.dump(pm, open(pmfile, 'w'), separators=(',', ':'))
+json.dump(pmf, open(os.path.join(os.path.dirname(pmfile) or '.', 'pmfactor.json'), 'w'), separators=(',', ':'))
 with gzip.open(master, 'wt', encoding='utf-8', compresslevel=9) as f:
     json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
 print('smart list', len(SL), 'kept as classification only', left, '| product mix', len(PM),
